@@ -1,0 +1,148 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
+ */
+package controller;
+
+import data.dao.Database;
+import jakarta.servlet.http.HttpSession;
+import java.util.List;
+import model.CartItem;
+import model.Coupon;
+import model.Order;
+import model.User;
+import java.io.IOException;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ *
+ * @author tinhl
+ */
+@WebServlet(name = "CheckoutServlet", urlPatterns = {"/checkout"})
+public class CheckoutServlet extends HttpServlet {
+
+    // Tinh lai so tien giam tu ma giam gia dang luu trong session (neu con hop le)
+    private double currentDiscount(HttpSession session, double subtotal) {
+        Coupon coupon = (Coupon) session.getAttribute("coupon");
+        if (coupon == null) {
+            return 0;
+        }
+        if (!coupon.isStatus() || subtotal < coupon.getMin_subtotal()) {
+            return 0;
+        }
+        if (coupon.getExpiry_date() != null
+                && coupon.getExpiry_date().compareTo(java.time.LocalDate.now().toString()) < 0) {
+            return 0;
+        }
+        double discount = subtotal * coupon.getPercent() / 100.0;
+        if (coupon.getMax_discount() > 0) {
+            discount = Math.min(discount, coupon.getMax_discount());
+        }
+        return discount;
+    }
+
+    private void setTotals(HttpServletRequest request, HttpSession session, List<CartItem> cart) {
+        double subtotal = 0;
+        for (CartItem item : cart) {
+            subtotal += item.getSubtotal();
+        }
+        double shippingFee = data.utils.Constants.shippingFee(subtotal);
+        double discount = currentDiscount(session, subtotal);
+        request.setAttribute("subtotal", subtotal);
+        request.setAttribute("shippingFee", shippingFee);
+        request.setAttribute("discount", discount);
+        request.setAttribute("grandTotal", Math.max(0, subtotal + shippingFee - discount));
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        List<CartItem> cart = (List<CartItem>) session.getAttribute("cart");
+        if (cart == null || cart.isEmpty()) {
+            response.sendRedirect("cart");
+            return;
+        }
+        setTotals(request, session, cart);
+        request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
+        request.setAttribute("cart", cart);
+        request.setAttribute("title", "Thanh toán");
+        request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        List<CartItem> cart = (List<CartItem>) session.getAttribute("cart");
+        if (cart == null || cart.isEmpty()) {
+            response.sendRedirect("cart");
+            return;
+        }
+        String name = request.getParameter("name");
+        String phone = request.getParameter("phone");
+        String address = request.getParameter("address");
+        String payment_method = request.getParameter("payment_method");
+        String error = null;
+        if (name == null || name.trim().length() < 2) {
+            error = "Vui lòng nhập họ tên người nhận (ít nhất 2 ký tự)!";
+        } else if (phone == null || !phone.matches("0\\d{9}")) {
+            error = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0!";
+        } else if (address == null || address.trim().length() < 10) {
+            error = "Vui lòng nhập địa chỉ giao hàng đầy đủ (ít nhất 10 ký tự)!";
+        } else if (payment_method == null || (!payment_method.equals("COD") && !payment_method.equals("BANK_TRANSFER") && !payment_method.equals("MOMO"))) {
+            error = "Vui lòng chọn phương thức thanh toán!";
+        }
+        if (error != null) {
+            request.setAttribute("error_checkout", error);
+            setTotals(request, session, cart);
+            request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
+            request.setAttribute("cart", cart);
+            request.setAttribute("title", "Thanh toán");
+            request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
+            return;
+        }
+        double subtotal = 0;
+        for (CartItem item : cart) {
+            subtotal += item.getSubtotal();
+        }
+        double discount = currentDiscount(session, subtotal);
+        Coupon coupon = (Coupon) session.getAttribute("coupon");
+        double total = Math.max(0, subtotal + data.utils.Constants.shippingFee(subtotal) - discount);
+        Order order = new Order(0, user.getId(), name.trim(), phone.trim(), address.trim(), total, "PENDING", payment_method, "UNPAID", null);
+        order.setDiscount(discount);
+        order.setCoupon_code(discount > 0 && coupon != null ? coupon.getCode() : null);
+        int id_order = Database.getOrderDao().insert(order, cart);
+        if (id_order < 0) {
+            request.setAttribute("error_checkout", "Đặt hàng thất bại, vui lòng thử lại!");
+            setTotals(request, session, cart);
+            request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
+            request.setAttribute("cart", cart);
+            request.setAttribute("title", "Thanh toán");
+            request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
+            return;
+        }
+        session.removeAttribute("cart");
+        session.removeAttribute("coupon");
+        session.setAttribute("cartCount", 0);
+        session.setAttribute("cartTotal", 0.0);
+        if (payment_method.equals("BANK_TRANSFER")) {
+            response.sendRedirect("bank-transfer?id=" + id_order);
+        } else if (payment_method.equals("MOMO")) {
+            response.sendRedirect("momo?id=" + id_order);
+        } else {
+            response.sendRedirect("checkout-success?id=" + id_order);
+        }
+    }
+
+    @Override
+    public String getServletInfo() {
+        return "Short description";
+    }
+}

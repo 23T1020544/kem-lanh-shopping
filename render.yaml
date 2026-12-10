@@ -1,0 +1,16 @@
+# Render Blueprint — tuy chon. Neu dung, chi can ket noi repo GitHub vao Render
+# roi chon Blueprint nay; khong thi tao Web Service thu cong theo DEPLOY-GUIDE.md.
+# DATABASE_URL / DB_USER / DB_PASS la secret: de trong, dien tren dashboard Render.
+services:
+  - type: web
+    name: kem-lanh-shopping
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false

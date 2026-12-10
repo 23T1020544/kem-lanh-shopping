@@ -1,0 +1,31 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <h1 class="mb-4">Chuyển khoản ngân hàng (giả lập)</h1>
+        <div class="alert alert-info">Đây là chức năng chuyển khoản giả lập phục vụ học tập, không chuyển tiền thật.</div>
+        <table class="table table-bordered">
+          <tr><th>Ngân hàng</th><td>Vietcombank - Chi nhánh Huế</td></tr>
+          <tr><th>Số tài khoản</th><td>0161001234567</td></tr>
+          <tr><th>Chủ tài khoản</th><td>KEM LANH SHOP</td></tr>
+          <tr><th>Số tiền</th><td class="text-danger fw-bold"><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td></tr>
+          <tr><th>Nội dung chuyển khoản</th><td><strong>KEMLANH ${order.id}</strong></td></tr>
+          <tr><th>Mã đơn hàng</th><td>#${order.id}</td></tr>
+          <tr><th>Trạng thái thanh toán</th><td>${order.payment_status}</td></tr>
+        </table>
+        <div class="text-center my-4">
+          <img src="${pageContext.request.contextPath}/qr-code?id=${order.id}" alt="Mã QR chuyển khoản" width="260" height="260" class="border rounded p-2 bg-white"/>
+          <p class="text-muted mt-2">Quét mã QR bằng ứng dụng ngân hàng: số tài khoản, số tiền và nội dung chuyển khoản sẽ được điền tự động đúng theo đơn hàng này.</p>
+        </div>
+        <form action="bank-transfer" method="post">
+          <input type="hidden" name="id" value="${order.id}"/>
+          <button type="submit" class="btn btn-success btn-lg">Tôi đã chuyển khoản</button>
+          <a href="orders" class="btn btn-outline-secondary btn-lg">Để sau, xem đơn hàng</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+.git
+.gitignore
+nbproject/private/
+nbproject/project.properties
+build/
+dist/
+*.zip
+*.log
+.DS_Store
