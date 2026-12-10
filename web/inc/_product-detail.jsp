@@ -12,9 +12,10 @@
         <p class="text-muted small mt-2">Đưa chuột vào ảnh để xem video cận cảnh sản phẩm.</p>
       </div>
       <div class="col-md-6">
-        <h1>${product.name}</h1>
+        <h1>${product.name}<c:if test="${product.bestSeller}"> <span class="badge fs-6 align-middle" style="background:var(--kem-pink)">Bán chạy</span></c:if></h1>
         <h3 class="text-danger"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</h3>
         <p class="mb-2"><span class="text-warning fs-5"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted">${product.ratingCount} đánh giá</span></p>
+        <p class="text-muted mb-2">Đã bán: ${product.sold}</p>
         <p>${product.description}</p>
         <c:if test="${not empty product.ingredients}">
         <p><strong>Nguyên liệu:</strong> ${product.ingredients}</p>
@@ -39,16 +40,8 @@
     <div class="row">
       <c:forEach items="${lstRelated}" var="p">
         <c:if test="${p.id != product.id && p.status==true}">
-        <div class="col-lg-3 col-md-6 d-flex">
-          <div class="card w-100 my-2">
-            <img src="${pageContext.request.contextPath}/assets/images/${p.image}" class="card-img-top" style="aspect-ratio: 1/1"/>
-            <div class="card-body">
-              <h5><a href="product-detail?id=${p.id}" class="text-decoration-none">${p.name}</a></h5>
-              <p><fmt:formatNumber value="${p.price}" type="number"/> VNĐ</p>
-              <p class="mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= p.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${p.ratingCount})</span></p>
-            </div>
-          </div>
-        </div>
+          <c:set var="cardProduct" value="${p}" scope="request"/>
+          <jsp:include page="_product-card.jsp"/>
         </c:if>
       </c:forEach>
     </div>

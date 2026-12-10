@@ -33,15 +33,25 @@ public class ProductImpl implements ProductDao {
         } catch (SQLException ex) {
             // truy van khong co cot nguyen lieu thi bo qua
         }
+        try {
+            product.setSold(rs.getInt("sold"));
+            product.setBestSeller(rs.getBoolean("best_seller"));
+        } catch (SQLException ex) {
+            // truy van khong co cot da ban / ban chay thi bo qua
+        }
         return product;
     }
 
     private static final String RATING_JOIN = " left join reviews r on r.id_product = p.id ";
-    private static final String RATING_COLS = "p.*, coalesce(avg(r.rating),0) as avg_rating, count(r.id) as rating_count";
+    // So luong da ban (bo qua don da huy) — hien o moi the san pham
+    private static final String SOLD_COL = "coalesce((select sum(od.quantity) from order_details od join orders o on o.id = od.id_order where od.id_product = p.id and o.status <> 'CANCELLED'),0) as sold";
+    // San pham nam trong top 8 ban chay nhat thi gan nhan "Ban chay" o moi noi hien thi
+    private static final String BEST_SELLER_COL = "exists (select 1 from (select od2.id_product as pid from order_details od2 join orders o2 on o2.id = od2.id_order where o2.status <> 'CANCELLED' group by od2.id_product order by sum(od2.quantity) desc limit 8) bs where bs.pid = p.id) as best_seller";
+    private static final String PRODUCT_COLS = "p.*, coalesce(avg(r.rating),0) as avg_rating, count(r.id) as rating_count, " + SOLD_COL + ", " + BEST_SELLER_COL;
 
     public List<Product> findAll(){
         List<Product> lstProduct = new ArrayList<>();
-        String sql="select " + RATING_COLS + " from products p" + RATING_JOIN + " group by p.id";
+        String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " group by p.id";
         try {
             PreparedStatement sttm = con.prepareStatement(sql);
             ResultSet rs = sttm.executeQuery();
@@ -55,7 +65,7 @@ public class ProductImpl implements ProductDao {
     }
     public List<Product> findByCategory(int id_category){
         List<Product> lstProduct = new ArrayList<>();
-        String sql="select " + RATING_COLS + " from products p" + RATING_JOIN + " where p.id_category=? group by p.id";
+        String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.id_category=? group by p.id";
         try {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_category);
@@ -70,7 +80,7 @@ public class ProductImpl implements ProductDao {
     }
     public List<Product> search(String keyword){
         List<Product> lstProduct = new ArrayList<>();
-        String sql="select " + RATING_COLS + " from products p" + RATING_JOIN + " where p.name like ? group by p.id";
+        String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.name like ? group by p.id";
         try {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, "%" + keyword + "%");
@@ -84,7 +94,7 @@ public class ProductImpl implements ProductDao {
         return lstProduct;
     }
     public Product find(int id){
-        String sql="select " + RATING_COLS + " from products p" + RATING_JOIN + " where p.id=? group by p.id";
+        String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.id=? group by p.id";
         try {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
@@ -153,6 +163,7 @@ public class ProductImpl implements ProductDao {
             while(rs.next()){
                 Product product = getProduct(rs);
                 product.setSold(rs.getInt("sold"));
+                product.setBestSeller(true);
                 lstProduct.add(product);
             }
         } catch (SQLException ex) {
@@ -179,7 +190,7 @@ public class ProductImpl implements ProductDao {
 
     public List<Product> findFiltered(Integer id_category, Double minPrice, Double maxPrice, String sort, int page, int pageSize){
         List<Product> lstProduct = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("select " + RATING_COLS + ", coalesce((select sum(od.quantity) from order_details od join orders o on o.id = od.id_order where od.id_product = p.id and o.status <> 'CANCELLED'),0) as sold from products p" + RATING_JOIN + " where p.status=1");
+        StringBuilder sql = new StringBuilder("select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.status=1");
         List<Object> params = new ArrayList<>();
         if (id_category != null) { sql.append(" and p.id_category=?"); params.add(id_category); }
         if (minPrice != null) { sql.append(" and p.price>=?"); params.add(minPrice); }
@@ -203,9 +214,7 @@ public class ProductImpl implements ProductDao {
             }
             ResultSet rs = sttm.executeQuery();
             while(rs.next()){
-                Product product = getProduct(rs);
-                try { product.setSold(rs.getInt("sold")); } catch (SQLException ex) { }
-                lstProduct.add(product);
+                lstProduct.add(getProduct(rs));
             }
         } catch (SQLException ex) {
             System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);

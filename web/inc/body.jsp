@@ -11,20 +11,8 @@
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
                       <c:if test="${product.status==true}">
-                        <div class="col-lg-3 col-md-6 d-flex">
-                        <div class="card w-100 my-2 shadow-2-strong">
-                            <img src="${pageContext.request.contextPath}/assets/images/${product.image}" class="card-img-top" style="aspect-ratio: 1/1" />
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-type"><a href="product-detail?id=${product.id}" class="text-decoration-none">${product.name}</a></h5>
-                                <p class="card-text"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</p>
-                                <p class="card-text mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${product.ratingCount} đánh giá)</span></p>
-                                <div class="card-footer d-flex align-items-end pt-3 px-0 pb-0 mt-auto">
-                                    <a href="cart?action=add&id=${product.id}" class="btn btn-primary shadow-0 me-1">Thêm vào giỏ</a>
-                                    <a href="product-detail?id=${product.id}" class="btn btn-outline-secondary shadow-0">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <c:set var="cardProduct" value="${product}" scope="request"/>
+                        <jsp:include page="_product-card.jsp"/>
                       </c:if>
                     </c:forEach>
                 </div>
@@ -71,20 +59,8 @@
                 <c:if test="${totalProducts == 0}"><p>Không có sản phẩm nào phù hợp bộ lọc. <a href="home">Xem tất cả kem</a></p></c:if>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
-                        <div class="col-lg-3 col-md-6 d-flex">
-                        <div class="card w-100 my-2 shadow-2-strong">
-                            <img src="${pageContext.request.contextPath}/assets/images/${product.image}" class="card-img-top" style="aspect-ratio: 1/1" />
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-type"><a href="product-detail?id=${product.id}" class="text-decoration-none">${product.name}</a></h5>
-                                <p class="card-text"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</p>
-                                <p class="card-text mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${product.ratingCount} đánh giá)</span></p>
-                                <div class="card-footer d-flex align-items-end pt-3 px-0 pb-0 mt-auto">
-                                    <a href="cart?action=add&id=${product.id}" class="btn btn-primary shadow-0 me-1">Thêm vào giỏ</a>
-                                    <a href="product-detail?id=${product.id}" class="btn btn-outline-secondary shadow-0">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <c:set var="cardProduct" value="${product}" scope="request"/>
+                        <jsp:include page="_product-card.jsp"/>
                     </c:forEach>
                 </div>
                 <c:if test="${totalPages > 1}">
@@ -107,21 +83,8 @@
                 <div class="row">
                     <c:forEach items="${lstBestSeller}" var="product">
                       <c:if test="${product.status==true}">
-                        <div class="col-lg-3 col-md-6 d-flex">
-                        <div class="card w-100 my-2 shadow-2-strong">
-                            <div class="product-media"><img src="${pageContext.request.contextPath}/assets/images/${product.image}" class="card-img-top" style="aspect-ratio: 1/1" /><span class="best-badge">Bán chạy</span></div>
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-type"><a href="product-detail?id=${product.id}" class="text-decoration-none">${product.name}</a></h5>
-                                <p class="card-text"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</p>
-                                <p class="card-text mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${product.ratingCount} đánh giá)</span></p>
-                                <p class="text-muted small mb-1">Đã bán: ${product.sold}</p>
-                                <div class="card-footer d-flex align-items-end pt-3 px-0 pb-0 mt-auto">
-                                    <a href="cart?action=add&id=${product.id}" class="btn btn-primary shadow-0 me-1">Thêm vào giỏ</a>
-                                    <a href="product-detail?id=${product.id}" class="btn btn-outline-secondary shadow-0">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <c:set var="cardProduct" value="${product}" scope="request"/>
+                        <jsp:include page="_product-card.jsp"/>
                       </c:if>
                     </c:forEach>
                 </div>
@@ -136,20 +99,8 @@
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
                       <c:if test="${category.id == product.id_category && product.status==true}">
-                        <div class="col-lg-3 col-md-6 d-flex">
-                        <div class="card w-100 my-2 shadow-2-strong">
-                            <img src="${pageContext.request.contextPath}/assets/images/${product.image}" class="card-img-top" style="aspect-ratio: 1/1" />
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-type"><a href="product-detail?id=${product.id}" class="text-decoration-none">${product.name}</a></h5>
-                                <p class="card-text"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</p>
-                                <p class="card-text mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${product.ratingCount} đánh giá)</span></p>
-                                <div class="card-footer d-flex align-items-end pt-3 px-0 pb-0 mt-auto">
-                                    <a href="cart?action=add&id=${product.id}" class="btn btn-primary shadow-0 me-1">Thêm vào giỏ</a>
-                                    <a href="product-detail?id=${product.id}" class="btn btn-outline-secondary shadow-0">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <c:set var="cardProduct" value="${product}" scope="request"/>
+                        <jsp:include page="_product-card.jsp"/>
                       </c:if>
                     </c:forEach>
                 </div>
@@ -169,20 +120,8 @@
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
                       <c:if test="${category.id == product.id_category && product.status==true}">
-                        <div class="col-lg-3 col-md-6 d-flex">
-                        <div class="card w-100 my-2 shadow-2-strong">
-                            <img src="${pageContext.request.contextPath}/assets/images/${product.image}" class="card-img-top" style="aspect-ratio: 1/1" />
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-type"><a href="product-detail?id=${product.id}" class="text-decoration-none">${product.name}</a></h5>
-                                <p class="card-text"><fmt:formatNumber value="${product.price}" type="number"/> VNĐ</p>
-                                <p class="card-text mb-1"><span class="text-warning"><c:forEach begin="1" end="5" var="i"><c:choose><c:when test="${i <= product.rating}">&#9733;</c:when><c:otherwise>&#9734;</c:otherwise></c:choose></c:forEach></span> <span class="text-muted small">(${product.ratingCount} đánh giá)</span></p>
-                                <div class="card-footer d-flex align-items-end pt-3 px-0 pb-0 mt-auto">
-                                    <a href="cart?action=add&id=${product.id}" class="btn btn-primary shadow-0 me-1">Thêm vào giỏ</a>
-                                    <a href="product-detail?id=${product.id}" class="btn btn-outline-secondary shadow-0">Chi tiết</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <c:set var="cardProduct" value="${product}" scope="request"/>
+                        <jsp:include page="_product-card.jsp"/>
                       </c:if>
                     </c:forEach>
                 </div>

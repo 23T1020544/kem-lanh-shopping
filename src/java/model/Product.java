@@ -19,6 +19,7 @@ public class Product {
     String description;
     String ingredients;
     int sold;
+    boolean bestSeller;
     double rating;
     int ratingCount;
 
@@ -79,6 +80,14 @@ public class Product {
 
     public void setSold(int sold) {
         this.sold = sold;
+    }
+
+    public boolean isBestSeller() {
+        return bestSeller;
+    }
+
+    public void setBestSeller(boolean bestSeller) {
+        this.bestSeller = bestSeller;
     }
 
     public double getRating() {

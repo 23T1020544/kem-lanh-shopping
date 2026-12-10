@@ -21,5 +21,10 @@ COPY --from=build /build/web /usr/local/tomcat/webapps/kem_lanh_shopping
 COPY --from=build /tmp/classes /usr/local/tomcat/webapps/kem_lanh_shopping/WEB-INF/classes
 COPY docker-entrypoint.sh /usr/local/tomcat/docker-entrypoint.sh
 RUN chmod +x /usr/local/tomcat/docker-entrypoint.sh
+# Trang goc "/" chuyen huong sang /kem_lanh_shopping/ de khoi 404 khi mo
+# dia chi kem-lanh-shopping.onrender.com (them 10/12/2026 sau khi deploy Live).
+RUN mkdir -p /usr/local/tomcat/webapps/ROOT \
+    && printf '<%%@ page contentType="text/html; charset=UTF-8" %%><%% response.sendRedirect("/kem_lanh_shopping/"); %%>' \
+       > /usr/local/tomcat/webapps/ROOT/index.jsp
 EXPOSE 8080
 CMD ["sh", "/usr/local/tomcat/docker-entrypoint.sh"]

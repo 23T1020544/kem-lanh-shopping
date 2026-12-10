@@ -29,11 +29,9 @@ Model – DAO (interface) – Impl – Servlet Controller – JSP View (JSTL/EL,
 
 ## Tài khoản mẫu
 
-| Vai trò | Email | Số điện thoại | Mật khẩu |
-|---|---|---|---|
-| Admin | admin@kemlanh.vn | 0901000001 | admin123 |
-| Admin | quanly@kemlanh.vn | 0901000002 | admin123 |
-| Khách hàng | khach3@gmail.com | (xem trong database.sql) | 123456 |
+Project có sẵn tài khoản admin và khách hàng mẫu trong `database.sql` để chạy thử ở máy
+cá nhân. Mật khẩu mẫu không ghi ở đây vì repo này công khai — khi deploy online, hãy đổi
+mật khẩu của các tài khoản admin ngay sau lần đăng nhập đầu tiên (trang Hồ sơ cá nhân).
 
 Đăng nhập bằng **email hoặc số điện thoại** đều được. Admin đăng nhập sẽ vào thẳng `/admin`,
 khách hàng vào trang chủ.
