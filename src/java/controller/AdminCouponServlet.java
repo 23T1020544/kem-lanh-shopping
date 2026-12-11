@@ -53,9 +53,12 @@ public class AdminCouponServlet extends HttpServlet {
             double min_subtotal = Double.parseDouble(request.getParameter("min_subtotal"));
             double max_discount = Double.parseDouble(request.getParameter("max_discount"));
             String expiry_date = request.getParameter("expiry_date");
+            int usage_limit = 0;
+            try { usage_limit = Math.max(0, Integer.parseInt(request.getParameter("usage_limit"))); }
+            catch (Exception e) { usage_limit = 0; }
             if (!code.isEmpty() && percent >= 1 && percent <= 90) {
                 Database.getCouponDao().insert(code, percent, min_subtotal, max_discount,
-                        expiry_date == null || expiry_date.isEmpty() ? null : expiry_date);
+                        expiry_date == null || expiry_date.isEmpty() ? null : expiry_date, usage_limit);
             }
         } catch (Exception e) {
             // du lieu khong hop le thi bo qua

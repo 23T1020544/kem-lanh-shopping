@@ -20,7 +20,7 @@
           <img src="${pageContext.request.contextPath}/qr-code?id=${order.id}&type=momo" alt="Mã QR MoMo" width="260" height="260" class="border rounded p-2 bg-white"/>
           <p class="text-muted mt-2">Quét mã QR bằng ứng dụng MoMo: app sẽ mở màn hình chuyển tiền đã điền sẵn số tiền và nội dung đúng theo đơn hàng này. Nếu app không tự điền, bạn chuyển thủ công tới số 0901 000 001 với nội dung <strong>KEMLANH ${order.id}</strong>.</p>
         </div>
-        <form action="momo" method="post">
+        <form action="momo" method="post"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
           <input type="hidden" name="id" value="${order.id}"/>
           <button type="submit" class="btn btn-lg text-white" style="background-color:#a50064">Tôi đã thanh toán MoMo</button>
           <a href="orders" class="btn btn-outline-secondary btn-lg">Để sau, xem đơn hàng</a>

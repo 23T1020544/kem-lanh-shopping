@@ -1,5 +1,6 @@
 package controller;
 
+import data.dao.Database;
 import java.io.IOException;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -28,6 +29,11 @@ public class AdminFilter implements Filter {
         if (user == null || !"admin".equals(user.getRole())) {
             res.sendRedirect(req.getContextPath() + "/login");
             return;
+        }
+        try {
+            req.setAttribute("newContactCount", Database.getContactDao().countNew());
+        } catch (Exception e) {
+            req.setAttribute("newContactCount", 0);
         }
         chain.doFilter(request, response);
     }

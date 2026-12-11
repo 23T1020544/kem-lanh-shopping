@@ -1,5 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
+<div class="promo-strip">Miễn phí giao hàng cho đơn từ 300.000đ &nbsp;•&nbsp; Mã <strong>KEM10</strong> giảm 10% đơn từ 100.000đ &nbsp;•&nbsp; Hotline: <a href="tel:0901000001">0901 000 001</a></div>
 <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <div class="container-fluid">
                 <a class="navbar-brand" href="home">
@@ -19,7 +21,7 @@
                     </a>
                     <ul class="dropdown-menu">
                       <c:forEach items="${lstCategory}" var="category">
-                        <li><a class="dropdown-item" href="home?id_category=${category.id}">${category.name}</a></li>
+                        <li><a class="dropdown-item" href="home?id_category=${category.id}">${fn:escapeXml(category.name)}</a></li>
                       </c:forEach>
                     </ul>
                   </li>
@@ -34,7 +36,7 @@
                   <c:if test="${user!=null}">
                   <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                      Hi ${username}
+                      Hi ${fn:escapeXml(username)}
                     </a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="profile">Tài khoản của tôi</a></li>
@@ -57,7 +59,7 @@
                   </li>
                 </ul>
                 <form class="d-flex position-relative" role="search" action="home" method="get">
-                  <input class="form-control me-2" type="search" name="q" id="searchInput" data-ctx="${pageContext.request.contextPath}" value="${q}" placeholder="Tìm kem..." aria-label="Search" autocomplete="off"/>
+                  <input class="form-control me-2" type="search" name="q" id="searchInput" data-ctx="${pageContext.request.contextPath}" value="${fn:escapeXml(q)}" placeholder="Tìm kem..." aria-label="Search" autocomplete="off"/>
                   <button class="btn btn-outline-success" type="submit">Tìm</button>
                   <div id="searchSuggest" class="search-suggest"></div>
                 </form>

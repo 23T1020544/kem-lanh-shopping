@@ -12,11 +12,10 @@ import model.Product;
  * @author tinhl
  */
 public class WishlistImpl implements WishlistDao {
-    Connection con = MySQLDriver.getConnection();
 
     public void add(int id_user, int id_product){
         String sql = "insert ignore into wishlists(id_user, id_product) values(?,?)";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);
@@ -28,7 +27,7 @@ public class WishlistImpl implements WishlistDao {
 
     public void remove(int id_user, int id_product){
         String sql = "delete from wishlists where id_user=? and id_product=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);
@@ -40,7 +39,7 @@ public class WishlistImpl implements WishlistDao {
 
     public boolean contains(int id_user, int id_product){
         String sql = "select count(*) from wishlists where id_user=? and id_product=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);
@@ -55,7 +54,7 @@ public class WishlistImpl implements WishlistDao {
     public List<Product> findByUser(int id_user){
         List<Product> lst = new ArrayList<>();
         String sql = "select p.*, coalesce(avg(r.rating),0) as avg_rating, count(r.id) as rating_count, coalesce((select sum(od.quantity) from order_details od join orders o on o.id = od.id_order where od.id_product = p.id and o.status <> 'CANCELLED'),0) as sold, exists (select 1 from (select od2.id_product as pid from order_details od2 join orders o2 on o2.id = od2.id_order where o2.status <> 'CANCELLED' group by od2.id_product order by sum(od2.quantity) desc limit 8) bs where bs.pid = p.id) as best_seller from wishlists wl join products p on p.id = wl.id_product left join reviews r on r.id_product = p.id where wl.id_user=? group by p.id order by wl.created_at desc";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             ResultSet rs = sttm.executeQuery();

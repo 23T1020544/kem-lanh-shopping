@@ -56,6 +56,9 @@ public class AdminServlet extends HttpServlet {
         request.setAttribute("maxRevenue", maxRevenue);
         request.setAttribute("lstLowStock", Database.getProductDao().findLowStock(5));
         request.setAttribute("lstBestSeller", Database.getProductDao().findBestSellers(5));
+        request.setAttribute("serviceAvg", Database.getServiceReviewDao().avgRating());
+        request.setAttribute("serviceCount", Database.getServiceReviewDao().countAll());
+        request.setAttribute("lstServiceReview", Database.getServiceReviewDao().findRecent(5));
         request.setAttribute("title", "Quản trị - Kem Lạnh Shop");
         request.getRequestDispatcher("/views/admin/dashboard.jsp").forward(request, response);
     }

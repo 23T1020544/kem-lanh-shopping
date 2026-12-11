@@ -5,6 +5,12 @@
          version="6.0"
          metadata-complete="false">
     <display-name>kem_lanh_shopping</display-name>
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
     <welcome-file-list>
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>

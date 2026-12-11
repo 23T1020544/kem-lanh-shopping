@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -38,7 +39,7 @@
   </div>
 
   <h1>Chi tiết đơn hàng</h1>
-  <div class="meta">Khách hàng: <strong>${order.customer_name}</strong> - ${order.phone}<br/>Địa chỉ giao: ${order.address}</div>
+  <div class="meta">Khách hàng: <strong>${fn:escapeXml(order.customer_name)}</strong> - ${fn:escapeXml(order.phone)}<br/>Địa chỉ giao: ${fn:escapeXml(order.address)}</div>
 
   <table>
     <thead><tr><th>STT</th><th>Sản phẩm</th><th class="right">Đơn giá</th><th class="right">Số lượng</th><th class="right">Thành tiền</th></tr></thead>
@@ -47,7 +48,7 @@
     <c:forEach items="${lstDetail}" var="d" varStatus="st">
       <tr>
         <td>${st.index + 1}</td>
-        <td>${d.product_name}</td>
+        <td>${fn:escapeXml(d.product_name)}</td>
         <td class="right"><fmt:formatNumber value="${d.price}" type="number"/> VNĐ</td>
         <td class="right">${d.quantity}</td>
         <td class="right"><fmt:formatNumber value="${d.subtotal}" type="number"/> VNĐ</td>
@@ -60,7 +61,7 @@
   <table>
     <tr><td>Tạm tính</td><td class="right"><fmt:formatNumber value="${subtotal}" type="number"/> VNĐ</td></tr>
     <c:if test="${order.discount > 0}">
-    <tr><td>Giảm giá <c:if test="${order.coupon_code != null}">(mã ${order.coupon_code})</c:if></td><td class="right">-<fmt:formatNumber value="${order.discount}" type="number"/> VNĐ</td></tr>
+    <tr><td>Giảm giá <c:if test="${order.coupon_code != null}">(mã ${fn:escapeXml(order.coupon_code)})</c:if></td><td class="right">-<fmt:formatNumber value="${order.discount}" type="number"/> VNĐ</td></tr>
     </c:if>
     <tr><td>Phí giao hàng</td><td class="right"><fmt:formatNumber value="${order.total + order.discount - subtotal}" type="number"/> VNĐ</td></tr>
     <tr><td><strong>Tổng thanh toán</strong></td><td class="right total"><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td></tr>

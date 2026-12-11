@@ -1,9 +1,14 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <section class="py-5">
   <div class="container">
     <h1 class="mb-4">Giỏ hàng của bạn</h1>
+    <c:if test="${sessionScope.cart_msg != null}">
+      <div class="alert alert-warning"><c:out value="${sessionScope.cart_msg}"/></div>
+      <c:remove var="cart_msg" scope="session"/>
+    </c:if>
     <c:if test="${cart == null || cart.size() == 0}">
       <p>Giỏ hàng đang trống. <a href="home">Tiếp tục mua kem</a></p>
     </c:if>
@@ -13,7 +18,7 @@
       <tbody>
       <c:forEach items="${cart}" var="item">
         <tr>
-          <td><img src="${pageContext.request.contextPath}/assets/images/${item.product.image}" width="60"/> ${item.product.name}</td>
+          <td><img src="${pageContext.request.contextPath}/assets/images/${item.product.image}" width="60" alt="${fn:escapeXml(item.product.name)}" loading="lazy"/> ${fn:escapeXml(item.product.name)}</td>
           <td><fmt:formatNumber value="${item.product.price}" type="number"/> VNĐ</td>
           <td>
             <div class="d-flex align-items-center">

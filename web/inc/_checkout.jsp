@@ -1,26 +1,27 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <section class="py-5">
   <div class="container">
     <h1 class="mb-4">Thanh toán</h1>
     <c:if test="${error_checkout != null}">
-    <div class="alert alert-danger">${error_checkout}</div>
+    <div class="alert alert-danger">${fn:escapeXml(error_checkout)}</div>
     </c:if>
     <div class="row">
       <div class="col-md-7">
-        <form action="checkout" method="post" onsubmit="return validateCheckout(this)">
+        <form action="checkout" method="post" onsubmit="return validateCheckout(this)"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
           <div class="mb-3">
             <label class="form-label">Họ tên người nhận *</label>
-            <input type="text" name="name" value="${user.name}" required minlength="2" class="form-control"/>
+            <input type="text" name="name" value="${fn:escapeXml(user.name)}" required minlength="2" class="form-control"/>
           </div>
           <div class="mb-3">
             <label class="form-label">Số điện thoại *</label>
-            <input type="tel" name="phone" value="${user.phone}" required pattern="0[0-9]{9}" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" class="form-control"/>
+            <input type="tel" name="phone" value="${fn:escapeXml(user.phone)}" required pattern="0[0-9]{9}" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" class="form-control"/>
           </div>
           <div class="mb-3">
             <label class="form-label">Địa chỉ giao hàng *</label>
-            <textarea name="address" required minlength="10" class="form-control" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">${user.address}</textarea>
+            <textarea name="address" required minlength="10" class="form-control" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">${fn:escapeXml(user.address)}</textarea>
           </div>
           <div class="mb-3">
             <label class="form-label">Phương thức thanh toán *</label>
@@ -44,12 +45,12 @@
         <h4>Đơn hàng của bạn</h4>
         <table class="table">
           <c:forEach items="${cart}" var="item">
-          <tr><td>${item.product.name} x ${item.quantity}</td>
+          <tr><td>${fn:escapeXml(item.product.name)} x ${item.quantity}</td>
               <td class="text-end"><fmt:formatNumber value="${item.subtotal}" type="number"/> VNĐ</td></tr>
           </c:forEach>
           <tr><td>Tạm tính</td><td class="text-end"><fmt:formatNumber value="${subtotal}" type="number"/> VNĐ</td></tr>
           <c:if test="${discount > 0}">
-          <tr><td>Giảm giá <c:if test="${sessionScope.coupon != null}">(mã ${sessionScope.coupon.code})</c:if></td><td class="text-end text-success">-<fmt:formatNumber value="${discount}" type="number"/> VNĐ</td></tr>
+          <tr><td>Giảm giá <c:if test="${sessionScope.coupon != null}">(mã ${fn:escapeXml(sessionScope.coupon.code)})</c:if></td><td class="text-end text-success">-<fmt:formatNumber value="${discount}" type="number"/> VNĐ</td></tr>
           </c:if>
           <tr><td>Phí giao hàng</td><td class="text-end"><c:if test="${shippingFee == 0}"><span class="text-success fw-bold">Miễn phí</span></c:if><c:if test="${shippingFee > 0}"><fmt:formatNumber value="${shippingFee}" type="number"/> VNĐ</c:if></td></tr>
           <tr><th>Tổng cộng</th><th class="text-end text-danger"><fmt:formatNumber value="${grandTotal}" type="number"/> VNĐ</th></tr>
@@ -57,16 +58,16 @@
         <div class="card p-3 mt-3">
           <h5>Mã giảm giá</h5>
           <c:if test="${sessionScope.coupon_msg != null}">
-          <div class="alert alert-info py-2">${sessionScope.coupon_msg}</div>
+          <div class="alert alert-info py-2">${fn:escapeXml(sessionScope.coupon_msg)}</div>
           </c:if>
           <c:if test="${sessionScope.coupon == null}">
-          <form action="apply-coupon" method="post" class="d-flex gap-2">
+          <form action="apply-coupon" method="post" class="d-flex gap-2"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
             <input type="text" name="code" class="form-control" placeholder="Nhập mã, ví dụ KEM10" required/>
             <button type="submit" class="btn btn-outline-primary">Áp dụng</button>
           </form>
           </c:if>
           <c:if test="${sessionScope.coupon != null}">
-          <p class="mb-1">Đang dùng mã <strong>${sessionScope.coupon.code}</strong> (giảm ${sessionScope.coupon.percent}%). <a href="apply-coupon">Huỷ mã</a></p>
+          <p class="mb-1">Đang dùng mã <strong>${fn:escapeXml(sessionScope.coupon.code)}</strong> (giảm ${sessionScope.coupon.percent}%). <a href="apply-coupon">Huỷ mã</a></p>
           </c:if>
           <p class="text-muted small mb-0">Mã đang chạy: KEM10 giảm 10% cho đơn từ 100.000đ, KEM20 giảm 20% cho đơn từ 300.000đ.</p>
         </div>

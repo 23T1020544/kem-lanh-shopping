@@ -21,6 +21,10 @@ public class ProfileServlet extends HttpServlet {
     private void show(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
+        User user = (User) request.getSession().getAttribute("user");
+        if (user != null) {
+            request.setAttribute("lstMyContact", Database.getContactDao().findByUser(user.getId()));
+        }
         request.setAttribute("title", "Tài khoản của tôi");
         request.getRequestDispatcher("/views/profile.jsp").forward(request, response);
     }

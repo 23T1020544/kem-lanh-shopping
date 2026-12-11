@@ -99,7 +99,15 @@
         e.preventDefault();
         ask(input.value);
     });
-    box.querySelectorAll('.chat-quick button').forEach(function (btn) {
+    box.querySelectorAll('.chat-quick button[data-q]').forEach(function (btn) {
         btn.addEventListener('click', function () { ask(btn.getAttribute('data-q')); });
     });
+    var humanBtn = document.getElementById('chatHumanBtn');
+    if (humanBtn) {
+        humanBtn.addEventListener('click', function () {
+            addMessage('Gặp nhân viên', 'user');
+            addMessage('Bạn gọi hotline 0901 000 001 (8h00 - 22h00), nhắn Zalo theo số đó, hoặc để lại góp ý tại trang Liên hệ - Góp ý, shop sẽ xử lý và phản hồi sớm nhất nhé!', 'bot');
+            setTimeout(function () { window.location.href = (window.CTX || '') + '/contact'; }, 1600);
+        });
+    }
 })();

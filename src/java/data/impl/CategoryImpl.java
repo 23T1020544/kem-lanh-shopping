@@ -16,12 +16,11 @@ import model.Category;
  * @author tinhl
  */
 public class CategoryImpl implements CategoryDao {
-    Connection con = MySQLDriver.getConnection();
 
     public List<Category> findAll(){
         List<Category> lstCategory = new ArrayList<>();
         String str = "select * from categories";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(str);
             ResultSet rs = sttm.executeQuery();
             while(rs.next()){
@@ -36,7 +35,7 @@ public class CategoryImpl implements CategoryDao {
     }
     public void insert(String name){
         String sql = "insert into categories(name) values(?)";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, name);
             sttm.execute();
@@ -46,7 +45,7 @@ public class CategoryImpl implements CategoryDao {
     }
     public void delete(int id){
         String sql = "delete from categories where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
             sttm.execute();
@@ -56,7 +55,7 @@ public class CategoryImpl implements CategoryDao {
     }
     public void update(int id, String newName){
         String sql = "update categories set name=? where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, newName);
             sttm.setInt(2, id);
@@ -67,7 +66,7 @@ public class CategoryImpl implements CategoryDao {
     }
     public Category find(int id){
         String sql = "select * from categories where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
             ResultSet rs = sttm.executeQuery();

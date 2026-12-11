@@ -16,7 +16,6 @@ import model.Product;
  * @author tinhl
  */
 public class ProductImpl implements ProductDao {
-    Connection con = MySQLDriver.getConnection();
 
     private Product getProduct(ResultSet rs) throws SQLException {
         Product product = new Product(rs.getInt("id"), rs.getInt("id_category"), rs.getString("image"),
@@ -52,7 +51,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> findAll(){
         List<Product> lstProduct = new ArrayList<>();
         String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " group by p.id";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             ResultSet rs = sttm.executeQuery();
             while(rs.next()){
@@ -66,7 +65,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> findByCategory(int id_category){
         List<Product> lstProduct = new ArrayList<>();
         String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.id_category=? group by p.id";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_category);
             ResultSet rs = sttm.executeQuery();
@@ -81,7 +80,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> search(String keyword){
         List<Product> lstProduct = new ArrayList<>();
         String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.name like ? group by p.id";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, "%" + keyword + "%");
             ResultSet rs = sttm.executeQuery();
@@ -95,7 +94,7 @@ public class ProductImpl implements ProductDao {
     }
     public Product find(int id){
         String sql="select " + PRODUCT_COLS + " from products p" + RATING_JOIN + " where p.id=? group by p.id";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
             ResultSet rs = sttm.executeQuery();
@@ -109,7 +108,7 @@ public class ProductImpl implements ProductDao {
     }
     public void insert(int id_category, String image, String name, double price, int quantity, boolean status, String description, String ingredients){
         String sql="insert into products(id_category, image, name, price, quantity, status, description, ingredients) values(?,?,?,?,?,?,?,?)";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_category);
             sttm.setString(2, image);
@@ -126,7 +125,7 @@ public class ProductImpl implements ProductDao {
     }
     public void update(int id, int id_category, String image, String name, double price, int quantity, boolean status, String description, String ingredients){
         String sql="update products set id_category=?, image=?, name=?, price=?, quantity=?, status=?, description=?, ingredients=? where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_category);
             sttm.setString(2, image);
@@ -144,7 +143,7 @@ public class ProductImpl implements ProductDao {
     }
     public void delete(int id){
         String sql="delete from products where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
             sttm.execute();
@@ -156,7 +155,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> findBestSellers(int limit){
         List<Product> lstProduct = new ArrayList<>();
         String sql="select p.*, coalesce(sum(od.quantity),0) as sold, coalesce(avg(r.rating),0) as avg_rating, count(distinct r.id) as rating_count from products p join order_details od on od.id_product = p.id join orders o on o.id = od.id_order left join reviews r on r.id_product = p.id where o.status <> 'CANCELLED' group by p.id order by sold desc limit ?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, limit);
             ResultSet rs = sttm.executeQuery();
@@ -175,7 +174,7 @@ public class ProductImpl implements ProductDao {
     public List<Product> findLowStock(int threshold){
         List<Product> lstProduct = new ArrayList<>();
         String sql="select * from products where quantity<=? and status=1 order by quantity asc limit 10";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, threshold);
             ResultSet rs = sttm.executeQuery();
@@ -204,7 +203,7 @@ public class ProductImpl implements ProductDao {
         sql.append(" limit ? offset ?");
         params.add(pageSize);
         params.add((page - 1) * pageSize);
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql.toString());
             for (int i = 0; i < params.size(); i++) {
                 Object param = params.get(i);
@@ -228,7 +227,7 @@ public class ProductImpl implements ProductDao {
         if (id_category != null) { sql.append(" and id_category=?"); params.add(id_category); }
         if (minPrice != null) { sql.append(" and price>=?"); params.add(minPrice); }
         if (maxPrice != null) { sql.append(" and price<=?"); params.add(maxPrice); }
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql.toString());
             for (int i = 0; i < params.size(); i++) {
                 Object param = params.get(i);

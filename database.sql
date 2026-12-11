@@ -338,7 +338,9 @@ CREATE TABLE coupons (
   min_subtotal DOUBLE NOT NULL DEFAULT 0,
   max_discount DOUBLE NOT NULL DEFAULT 0,
   expiry_date DATE NULL,
-  status TINYINT(1) NOT NULL DEFAULT 1
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  usage_limit INT NOT NULL DEFAULT 0,
+  used_count INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- Bang san pham yeu thich
 CREATE TABLE wishlists (
@@ -352,18 +354,38 @@ CREATE TABLE wishlists (
 
 CREATE TABLE contacts (
   id INT PRIMARY KEY AUTO_INCREMENT,
+  id_user INT NULL,
+  id_order INT NULL,
+  type VARCHAR(20) NOT NULL DEFAULT 'KHAC',
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) NOT NULL,
   phone VARCHAR(15),
   message TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  status VARCHAR(20) NOT NULL DEFAULT 'MOI',
+  reply TEXT NULL,
+  replied_at TIMESTAMP NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_contacts_user FOREIGN KEY (id_user) REFERENCES users(id),
+  CONSTRAINT fk_contacts_order FOREIGN KEY (id_order) REFERENCES orders(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Danh gia chat luong giao hang / dich vu (moi don 1 lan)
+CREATE TABLE service_reviews (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_user INT NOT NULL,
+  id_order INT NOT NULL UNIQUE,
+  rating INT NOT NULL,
+  comment TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_service_reviews_user FOREIGN KEY (id_user) REFERENCES users(id),
+  CONSTRAINT fk_service_reviews_order FOREIGN KEY (id_order) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Ma giam gia mau
-INSERT INTO coupons (id, code, percent, min_subtotal, max_discount, expiry_date, status) VALUES
-(1,'KEM10',10,100000,50000,'2027-12-31',1),
-(2,'KEM20',20,300000,100000,'2027-12-31',1),
-(3,'KEMNGON',15,200000,80000,'2027-06-30',1);
+INSERT INTO coupons (id, code, percent, min_subtotal, max_discount, expiry_date, status, usage_limit, used_count) VALUES
+(1,'KEM10',10,100000,50000,'2027-12-31',1,200,35),
+(2,'KEM20',20,300000,100000,'2027-12-31',1,50,12),
+(3,'KEMNGON',15,200000,80000,'2027-06-30',1,100,20);
 
 -- Danh gia mau (24)
 INSERT INTO reviews (id_user, id_product, rating, comment, created_at) VALUES
@@ -396,6 +418,11 @@ INSERT INTO reviews (id_user, id_product, rating, comment, created_at) VALUES
 INSERT INTO wishlists (id_user, id_product) VALUES (2,65),(2,57),(2,73),(2,49);
 
 -- Lien he mau tu trang Lien he
-INSERT INTO contacts (name, email, phone, message, created_at) VALUES
-('Trần Văn Bình','binh.tran@gmail.com','0912345678','Shop có giao kem tới KCN Phú Bài không? Mình muốn đặt số lượng lớn cho công ty.','2026-11-25 10:20:00'),
-('Lê Thị Cúc','cuc.le@gmail.com','0987654321','Kem sầu riêng Musang King còn hàng không shop? Cuối tuần mình ghé mua.','2026-11-28 15:45:00');
+INSERT INTO contacts (id_user, id_order, type, name, email, phone, message, status, reply, replied_at, created_at) VALUES
+(NULL,NULL,'KHAC','Trần Văn Bình','binh.tran@gmail.com','0912345678','Shop có giao kem tới KCN Phú Bài không? Mình muốn đặt số lượng lớn cho công ty.','DA_XONG','Shop có giao tới KCN Phú Bài ạ, đơn số lượng lớn anh liên hệ hotline 0901 000 001 để được báo giá ưu đãi nhé!','2026-11-25 15:00:00','2026-11-25 10:20:00'),
+(NULL,NULL,'KHAC','Lê Thị Cúc','cuc.le@gmail.com','0987654321','Kem sầu riêng Musang King còn hàng không shop? Cuối tuần mình ghé mua.','MOI',NULL,NULL,'2026-11-28 15:45:00'),
+(3,NULL,'GOP_Y','Nguyễn Văn An','khach3@gmail.com','0910000411','Kem ngon, giao nhanh. Shop nên thêm vị kem khoai môn phô mai nữa nhé!','MOI',NULL,NULL,'2026-12-05 09:30:00');
+
+-- Danh gia dich vu mau (don da hoan thanh)
+INSERT INTO service_reviews (id_user, id_order, rating, comment, created_at)
+SELECT id_user, id, 5, 'Giao nhanh, kem còn lạnh nguyên, đóng gói cẩn thận!', created_at FROM orders WHERE status='COMPLETED' ORDER BY id LIMIT 3;

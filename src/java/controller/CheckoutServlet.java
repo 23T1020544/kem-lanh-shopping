@@ -31,7 +31,14 @@ public class CheckoutServlet extends HttpServlet {
         if (coupon == null) {
             return 0;
         }
-        if (!coupon.isStatus() || subtotal < coupon.getMin_subtotal()) {
+        // Doc lai ma tu database de kiem tra trang thai va luot dung moi nhat
+        coupon = Database.getCouponDao().findByCode(coupon.getCode());
+        if (coupon == null) {
+            session.removeAttribute("coupon");
+            return 0;
+        }
+        session.setAttribute("coupon", coupon);
+        if (!coupon.isAvailable() || subtotal < coupon.getMin_subtotal()) {
             return 0;
         }
         if (coupon.getExpiry_date() != null
@@ -120,7 +127,7 @@ public class CheckoutServlet extends HttpServlet {
         order.setCoupon_code(discount > 0 && coupon != null ? coupon.getCode() : null);
         int id_order = Database.getOrderDao().insert(order, cart);
         if (id_order < 0) {
-            request.setAttribute("error_checkout", "Đặt hàng thất bại, vui lòng thử lại!");
+            request.setAttribute("error_checkout", "Đặt hàng thất bại: một sản phẩm trong giỏ đã hết hàng hoặc không đủ số lượng tồn kho. Vui lòng kiểm tra lại giỏ hàng!");
             setTotals(request, session, cart);
             request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
             request.setAttribute("cart", cart);

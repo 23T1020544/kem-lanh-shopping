@@ -1,6 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <section class="py-5">
   <div class="container">
     <h1 class="mb-4">Trang quản trị</h1>
@@ -39,7 +40,7 @@
           <thead><tr><th>Sản phẩm</th><th>Đã bán</th></tr></thead>
           <tbody>
           <c:forEach items="${lstBestSeller}" var="p">
-            <tr><td>${p.name}</td><td>${p.sold}</td></tr>
+            <tr><td>${fn:escapeXml(p.name)}</td><td>${p.sold}</td></tr>
           </c:forEach>
           </tbody>
         </table>
@@ -50,11 +51,31 @@
           <thead><tr><th>Sản phẩm</th><th>Tồn kho</th></tr></thead>
           <tbody>
           <c:forEach items="${lstLowStock}" var="p">
-            <tr><td>${p.name}</td><td class="text-danger fw-bold">${p.quantity}</td></tr>
+            <tr><td>${fn:escapeXml(p.name)}</td><td class="text-danger fw-bold">${p.quantity}</td></tr>
           </c:forEach>
           <c:if test="${lstLowStock.size() == 0}"><tr><td colspan="2">Không có sản phẩm nào sắp hết.</td></tr></c:if>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-md-6">
+        <h3>Chất lượng giao hàng</h3>
+        <p class="fs-5 mb-2"><span class="text-warning">★</span> <strong><fmt:formatNumber value="${serviceAvg}" maxFractionDigits="1"/></strong>/5 từ ${serviceCount} đánh giá của khách</p>
+        <c:if test="${empty lstServiceReview}"><p class="text-muted">Chưa có đánh giá dịch vụ nào.</p></c:if>
+        <c:forEach items="${lstServiceReview}" var="sr">
+          <div class="border rounded p-2 mb-2">
+            <span class="text-warning"><c:forEach begin="1" end="5" var="i">${i <= sr.rating ? '★' : '☆'}</c:forEach></span>
+            <strong>${fn:escapeXml(sr.user_name)}</strong> <small class="text-muted">(đơn #${sr.id_order})</small>
+            <div>${fn:escapeXml(sr.comment)}</div>
+          </div>
+        </c:forEach>
+      </div>
+      <div class="col-md-6">
+        <h3>CSKH - Góp ý</h3>
+        <p>Có <strong class="text-danger">${newContactCount}</strong> góp ý / tin nhắn mới chưa xử lý.</p>
+        <a href="admin/contacts" class="btn btn-outline-danger">Xem và xử lý góp ý</a>
       </div>
     </div>
     <h3 class="mt-5">Đơn hàng gần đây</h3>
@@ -62,7 +83,7 @@
       <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
       <tbody>
       <c:forEach items="${lstOrder}" var="order" end="9">
-        <tr><td>#${order.id}</td><td>${order.customer_name}</td>
+        <tr><td>#${order.id}</td><td>${fn:escapeXml(order.customer_name)}</td>
             <td><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td><td>${order.status}</td></tr>
       </c:forEach>
       </tbody>

@@ -20,7 +20,7 @@
           <img src="${pageContext.request.contextPath}/qr-code?id=${order.id}" alt="Mã QR chuyển khoản" width="260" height="260" class="border rounded p-2 bg-white"/>
           <p class="text-muted mt-2">Quét mã QR bằng ứng dụng ngân hàng: số tài khoản, số tiền và nội dung chuyển khoản sẽ được điền tự động đúng theo đơn hàng này.</p>
         </div>
-        <form action="bank-transfer" method="post">
+        <form action="bank-transfer" method="post"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
           <input type="hidden" name="id" value="${order.id}"/>
           <button type="submit" class="btn btn-success btn-lg">Tôi đã chuyển khoản</button>
           <a href="orders" class="btn btn-outline-secondary btn-lg">Để sau, xem đơn hàng</a>

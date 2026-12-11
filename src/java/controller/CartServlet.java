@@ -54,35 +54,57 @@ public class CartServlet extends HttpServlet {
         if ("clear".equals(action)) {
             cart.clear();
             updateCartCount(session, cart);
-            response.sendRedirect("cart");
+            response.sendRedirect("buynow".equals(action) ? "checkout" : "cart");
             return;
         }
         if (action != null && idParam != null) {
             try {
                 int id = Integer.parseInt(idParam);
-                if (action.equals("add")) {
+                if (action.equals("add") || action.equals("buynow")) {
+                    int addQty = 1;
+                    try {
+                        addQty = Math.max(1, Integer.parseInt(request.getParameter("quantity")));
+                    } catch (Exception e) {
+                        addQty = 1;
+                    }
                     Product product = Database.getProductDao().find(id);
-                    if (product != null) {
+                    if (product != null && product.isStatus() && product.getQuantity() > 0) {
                         boolean found = false;
                         for (CartItem item : cart) {
                             if (item.getProduct().getId() == id) {
-                                item.setQuantity(item.getQuantity() + 1);
+                                int wanted = item.getQuantity() + addQty;
+                                if (wanted <= product.getQuantity()) {
+                                    item.setQuantity(wanted);
+                                } else {
+                                    item.setQuantity(product.getQuantity());
+                                    session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho!");
+                                }
                                 found = true;
                                 break;
                             }
                         }
                         if (!found) {
-                            cart.add(new CartItem(product, 1));
+                            if (addQty > product.getQuantity()) {
+                                session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho!");
+                                addQty = product.getQuantity();
+                            }
+                            cart.add(new CartItem(product, addQty));
                         }
+                    } else if (product != null) {
+                        session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " đã hết hàng hoặc ngừng bán!");
                     }
                 } else if (action.equals("remove")) {
                     cart.removeIf(item -> item.getProduct().getId() == id);
                 } else if (action.equals("update")) {
                     int quantity = Integer.parseInt(request.getParameter("quantity"));
+                    Product product = Database.getProductDao().find(id);
                     for (CartItem item : cart) {
                         if (item.getProduct().getId() == id) {
                             if (quantity <= 0) {
                                 cart.remove(item);
+                            } else if (product != null && quantity > product.getQuantity()) {
+                                item.setQuantity(Math.max(1, product.getQuantity()));
+                                session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho!");
                             } else {
                                 item.setQuantity(quantity);
                             }
@@ -94,7 +116,7 @@ public class CartServlet extends HttpServlet {
                 // bo qua tham so khong hop le
             }
             updateCartCount(session, cart);
-            response.sendRedirect("cart");
+            response.sendRedirect("buynow".equals(action) ? "checkout" : "cart");
             return;
         }
         updateCartCount(session, cart);

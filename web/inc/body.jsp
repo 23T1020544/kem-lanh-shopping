@@ -1,12 +1,13 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
  <!--products-->
         <div id="products"></div>
         <c:if test="${q != null}">
-        <section>
+        <section class="reveal">
             <div class="container my-5">
-                <header class="mb-4"><h3>Kết quả tìm kiếm: "${q}" (${lstProduct.size()} sản phẩm)</h3></header>
+                <header class="mb-4"><h3>Kết quả tìm kiếm: "${fn:escapeXml(q)}" (${lstProduct.size()} sản phẩm)</h3></header>
                 <c:if test="${lstProduct.size() == 0}"><p>Không tìm thấy sản phẩm nào. <a href="home">Xem tất cả kem</a></p></c:if>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
@@ -21,7 +22,7 @@
         </c:if>
 
         <c:if test="${q == null}">
-        <section>
+        <section class="reveal">
             <div class="container mt-4">
                 <form action="home" method="get" class="row g-2 align-items-end bg-light p-3 rounded">
                     <c:if test="${id_category != null}"><input type="hidden" name="id_category" value="${id_category}"/></c:if>
@@ -53,7 +54,7 @@
         </c:if>
 
         <c:if test="${flatView == true}">
-        <section>
+        <section class="reveal">
             <div class="container my-4">
                 <header class="mb-4"><h3>${totalProducts} sản phẩm</h3></header>
                 <c:if test="${totalProducts == 0}"><p>Không có sản phẩm nào phù hợp bộ lọc. <a href="home">Xem tất cả kem</a></p></c:if>
@@ -77,7 +78,7 @@
         </c:if>
 
         <c:if test="${q == null && id_category==null && flatView != true}">
-        <section>
+        <section class="reveal">
             <div class="container my-5">
                 <header class="mb-4"><h3>Sản phẩm bán chạy nhất</h3></header>
                 <div class="row">
@@ -91,10 +92,10 @@
             </div>
         </section>
         <c:forEach items="${lstCategory}" var="category">
-        <section>
+        <section class="reveal">
             <div class="container my-5">
                 <header class="mb-4">
-                    <h3>${category.name}</h3>
+                    <h3>${fn:escapeXml(category.name)}</h3>
                 </header>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
@@ -112,10 +113,10 @@
         <c:if test="${q == null && id_category!=null && flatView != true}">
         <c:forEach items="${lstCategory}" var="category">
          <c:if test="${category.id==id_category}">
-            <section>
+            <section class="reveal">
             <div class="container my-5">
                 <header class="mb-4">
-                    <h3>${category.name}</h3>
+                    <h3>${fn:escapeXml(category.name)}</h3>
                 </header>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">

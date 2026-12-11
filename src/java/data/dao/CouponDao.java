@@ -10,7 +10,7 @@ import model.Coupon;
 public interface CouponDao {
     public List<Coupon> findAll();
     public Coupon findByCode(String code);
-    public void insert(String code, int percent, double min_subtotal, double max_discount, String expiry_date);
+    public void insert(String code, int percent, double min_subtotal, double max_discount, String expiry_date, int usage_limit);
     public void delete(int id);
     public void setStatus(int id, boolean status);
 }

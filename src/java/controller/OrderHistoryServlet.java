@@ -87,6 +87,7 @@ public class OrderHistoryServlet extends HttpServlet {
                 }
                 request.setAttribute("order", order);
                 request.setAttribute("lstDetail", Database.getOrderDao().findDetails(id));
+                request.setAttribute("serviceReview", Database.getServiceReviewDao().findByOrder(id));
                 request.setAttribute("title", "Chi tiết đơn hàng #" + id);
                 request.getRequestDispatcher("/views/order-detail.jsp").forward(request, response);
                 return;

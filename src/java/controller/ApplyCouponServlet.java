@@ -54,6 +54,9 @@ public class ApplyCouponServlet extends HttpServlet {
                 && coupon.getExpiry_date().compareTo(java.time.LocalDate.now().toString()) < 0) {
             msg = "Mã giảm giá đã hết hạn sử dụng!";
             session.removeAttribute("coupon");
+        } else if (!coupon.isAvailable()) {
+            msg = "Mã giảm giá đã hết lượt sử dụng!";
+            session.removeAttribute("coupon");
         } else if (subtotal < coupon.getMin_subtotal()) {
             msg = "Đơn hàng chưa đạt giá trị tối thiểu để dùng mã này!";
             session.removeAttribute("coupon");

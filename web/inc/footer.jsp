@@ -29,7 +29,8 @@
                   <p><a href="cart" class="text-white">Giỏ hàng</a></p>
                   <p><a href="orders" class="text-white">Đơn hàng của tôi</a></p>
                   <p><a href="about" class="text-white">Giới thiệu</a></p>
-                  <p><a href="contact" class="text-white">Liên hệ</a></p>
+                  <p><a href="contact" class="text-white">Liên hệ - Góp ý</a></p>
+                  <p><a href="faq" class="text-white">Câu hỏi thường gặp</a></p>
                   <p><a href="policy" class="text-white">Chính sách</a></p>
                   <p><a href="login" class="text-white">Đăng nhập</a></p>
                   <p><a href="register" class="text-white">Đăng ký</a></p>
@@ -38,8 +39,8 @@
                   <h6 class="text-uppercase fw-bold">Liên hệ</h6>
                   <hr class="mb-4 mt-0 d-inline-block mx-auto" style="width: 60px; background-color: #e75480; height: 2px"/>
                   <p>77 Nguyễn Huệ, TP. Huế</p>
-                  <p>hotro@kemlanh.vn</p>
-                  <p>0901 000 001</p>
+                  <p><a href="mailto:hotro@kemlanh.vn" class="text-white">hotro@kemlanh.vn</a></p>
+                  <p><a href="tel:0901000001" class="text-white">0901 000 001</a></p>
                   <p>Mở cửa: 8h00 - 22h00 hằng ngày</p>
                 </div>
               </div>
@@ -50,6 +51,16 @@
           </div>
         </footer>
         <!-- Footer -->
+        <!-- Nut lien he nhanh + len dau trang -->
+        <div class="quick-contact">
+          <a href="tel:0901000001" class="quick-contact-btn qc-call" aria-label="Gọi hotline 0901 000 001" title="Gọi hotline">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>
+          </a>
+          <a href="https://zalo.me/0901000001" target="_blank" rel="noopener" class="quick-contact-btn qc-zalo" aria-label="Chat Zalo với shop" title="Chat Zalo">Zalo</a>
+        </div>
+        <button id="backToTop" class="back-to-top" type="button" aria-label="Lên đầu trang" title="Lên đầu trang">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+        </button>
         <!-- Chatbox ho tro khach hang -->
         <button id="chatToggle" class="chat-toggle" type="button" aria-label="Chat với shop">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12 3C6.5 3 2 6.9 2 11.8c0 2.8 1.5 5.3 3.9 6.9-.2 1.2-.7 2.6-1.5 3.7 0 0 2.9-.1 5-1.4.8.2 1.7.3 2.6.3 5.5 0 10-3.9 10-8.8S17.5 3 12 3z"/></svg>
@@ -64,6 +75,7 @@
             <button type="button" data-q="Có mã giảm giá không?">Mã giảm giá</button>
             <button type="button" data-q="Đơn hàng của tôi tới đâu rồi?">Đơn của tôi</button>
             <button type="button" data-q="Kem sầu riêng giá bao nhiêu?">Giá sầu riêng</button>
+            <button type="button" id="chatHumanBtn">Gặp nhân viên</button>
           </div>
           <form id="chatForm" class="chat-form">
             <input id="chatInput" type="text" placeholder="Nhập câu hỏi của bạn..." autocomplete="off"/>
@@ -74,5 +86,6 @@
         <script src="${pageContext.request.contextPath}/assets/js/search.js"></script>
         <script src="${pageContext.request.contextPath}/assets/js/hover-video.js"></script>
         <script src="${pageContext.request.contextPath}/assets/js/chat.js"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/ui.js"></script>
     </body>
 </html>

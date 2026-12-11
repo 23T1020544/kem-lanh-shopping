@@ -18,14 +18,29 @@ public class AdminContactServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setAttribute("lstContact", Database.getContactDao().findAll());
-        request.setAttribute("title", "Tin nhắn liên hệ - Admin");
+        request.setAttribute("title", "CSKH - Góp ý - Admin");
         request.getRequestDispatcher("/views/admin/contacts.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        if ("delete".equals(request.getParameter("action"))) {
+        request.setCharacterEncoding("UTF-8");
+        if ("update".equals(request.getParameter("action"))) {
+            try {
+                int id = Integer.parseInt(request.getParameter("id"));
+                String status = request.getParameter("status");
+                if (!"MOI".equals(status) && !"DANG_XU_LY".equals(status) && !"DA_XONG".equals(status)) {
+                    status = "DANG_XU_LY";
+                }
+                String reply = request.getParameter("reply");
+                Database.getContactDao().updateStatus(id, status,
+                        reply == null || reply.trim().isEmpty() ? null : reply.trim());
+                request.getSession().setAttribute("msg_admin", "Đã cập nhật trạng thái xử lý tin nhắn.");
+            } catch (NumberFormatException e) {
+                // bo qua id khong hop le
+            }
+        } else if ("delete".equals(request.getParameter("action"))) {
             try {
                 Database.getContactDao().delete(Integer.parseInt(request.getParameter("id")));
                 request.getSession().setAttribute("msg_admin", "Đã xóa tin nhắn liên hệ.");

@@ -68,3 +68,37 @@ footer .text-uppercase{letter-spacing:.5px;}
 .chat-form input{flex:1;border:1px solid #ddd;border-radius:999px;padding:8px 14px;outline:none;}
 .chat-form input:focus{border-color:var(--kem-pink);}
 .chat-form button{border:none;background:var(--kem-pink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;cursor:pointer;}
+
+/* Thanh thong bao khuyen mai tren cung */
+.promo-strip{background:var(--kem-pink);color:#fff;text-align:center;font-size:.9rem;padding:7px 12px;}
+.promo-strip a{color:#fff;font-weight:700;text-decoration:none;}
+
+/* The san pham nhac len + anh zoom khi re chuot */
+.card{transition:transform .25s ease, box-shadow .25s ease;}
+.product-media{overflow:hidden;position:relative;}
+.product-media img{transition:transform .45s ease;}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(214,51,108,.18);}
+.card:hover .product-media img{transform:scale(1.07);}
+.out-badge{position:absolute;top:10px;right:10px;background:#6c757d;color:#fff;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px;z-index:2;}
+
+/* Hien dan khi cuon toi */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.revealed{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1;transform:none;transition:none;}
+  .card,.product-media img{transition:none;}
+  .card:hover{transform:none;}
+  .card:hover .product-media img{transform:none;}
+}
+
+/* Nut lien he nhanh (goi + Zalo) goc trai */
+.quick-contact{position:fixed;left:18px;bottom:22px;z-index:1070;display:flex;flex-direction:column;gap:10px;}
+.quick-contact-btn{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-weight:800;font-size:.82rem;box-shadow:0 8px 22px rgba(51,49,63,.28);transition:transform .2s ease;}
+.quick-contact-btn:hover{transform:scale(1.08);color:#fff;}
+.qc-call{background:#28a745;}
+.qc-zalo{background:#0068ff;}
+
+/* Nut len dau trang */
+.back-to-top{position:fixed;right:26px;bottom:158px;width:46px;height:46px;border:none;border-radius:50%;background:#6c757d;color:#fff;z-index:1070;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(51,49,63,.28);cursor:pointer;}
+.back-to-top.show{display:flex;}
+.back-to-top:hover{background:var(--kem-pink);}

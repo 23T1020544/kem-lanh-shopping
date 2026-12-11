@@ -12,12 +12,11 @@ import model.Review;
  * @author tinhl
  */
 public class ReviewImpl implements ReviewDao {
-    Connection con = MySQLDriver.getConnection();
 
     public List<Review> findByProduct(int id_product){
         List<Review> lst = new ArrayList<>();
         String sql = "select rv.*, u.name as user_name from reviews rv join users u on u.id = rv.id_user where rv.id_product=? order by rv.id desc";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_product);
             ResultSet rs = sttm.executeQuery();
@@ -34,7 +33,7 @@ public class ReviewImpl implements ReviewDao {
 
     public void insert(int id_user, int id_product, int rating, String comment){
         String sql = "insert into reviews(id_user, id_product, rating, comment) values(?,?,?,?)";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);
@@ -48,7 +47,7 @@ public class ReviewImpl implements ReviewDao {
 
     public Review findByUserAndProduct(int id_user, int id_product){
         String sql = "select rv.*, u.name as user_name from reviews rv join users u on u.id = rv.id_user where rv.id_user=? and rv.id_product=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);
@@ -66,7 +65,7 @@ public class ReviewImpl implements ReviewDao {
 
     public boolean hasPurchased(int id_user, int id_product){
         String sql = "select count(*) from order_details od join orders o on o.id = od.id_order where o.id_user=? and od.id_product=? and o.status='COMPLETED'";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id_user);
             sttm.setInt(2, id_product);

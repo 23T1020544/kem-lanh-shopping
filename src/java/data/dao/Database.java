@@ -10,6 +10,7 @@ import data.impl.CouponImpl;
 import data.impl.OrderImpl;
 import data.impl.ProductImpl;
 import data.impl.ReviewImpl;
+import data.impl.ServiceReviewImpl;
 import data.impl.UserImpl;
 import data.impl.WishlistImpl;
 
@@ -42,5 +43,8 @@ public class Database {
     }
     public static ContactDao getContactDao(){
         return new ContactImpl();
+    }
+    public static ServiceReviewDao getServiceReviewDao(){
+        return new ServiceReviewImpl();
     }
 }

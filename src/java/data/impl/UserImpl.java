@@ -15,7 +15,6 @@ import java.util.List;
  * @author tinhl
  */
 public class UserImpl implements UserDao {
-    Connection con = MySQLDriver.getConnection();
 
     private User getUser(ResultSet rs) throws SQLException {
         User user = new User(rs.getInt("id"), rs.getString("name"), rs.getString("email"),
@@ -40,7 +39,7 @@ public class UserImpl implements UserDao {
             sql = "select * from users where email=?";
         else
             sql = "select * from users where phone=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, emailphone);
             ResultSet rs = sttm.executeQuery();
@@ -64,7 +63,7 @@ public class UserImpl implements UserDao {
     }
     public User findByEmailOrPhone(String email, String phone){
         String sql = "select * from users where email=? or phone=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, email);
             sttm.setString(2, phone);
@@ -79,7 +78,7 @@ public class UserImpl implements UserDao {
     }
     public boolean insert(String name, String email, String phone, String password){
         String sql = "insert into users(name, email, phone, password, role) values(?,?,?,?,'user')";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, name);
             sttm.setString(2, email);
@@ -94,7 +93,7 @@ public class UserImpl implements UserDao {
     public List<User> findAll(){
         List<User> lstUser = new ArrayList<>();
         String sql = "select * from users";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             ResultSet rs = sttm.executeQuery();
             while(rs.next()){
@@ -107,7 +106,7 @@ public class UserImpl implements UserDao {
     }
     public User find(int id){
         String sql = "select * from users where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setInt(1, id);
             ResultSet rs = sttm.executeQuery();
@@ -121,7 +120,7 @@ public class UserImpl implements UserDao {
     }
     public User findByEmailAndPhone(String email, String phone){
         String sql = "select * from users where email=? and phone=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, email);
             sttm.setString(2, phone);
@@ -136,7 +135,7 @@ public class UserImpl implements UserDao {
     }
     public boolean updateProfile(int id, String name, String phone, String address){
         String sql = "update users set name=?, phone=?, address=? where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, name);
             sttm.setString(2, phone);
@@ -150,7 +149,7 @@ public class UserImpl implements UserDao {
     }
     public boolean updatePassword(int id, String password){
         String sql = "update users set password=? where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setString(1, org.mindrot.jbcrypt.BCrypt.hashpw(password, org.mindrot.jbcrypt.BCrypt.gensalt(10)));
             sttm.setInt(2, id);
@@ -162,7 +161,7 @@ public class UserImpl implements UserDao {
     }
     public boolean setStatus(int id, boolean status){
         String sql = "update users set status=? where id=?";
-        try {
+        try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
             sttm.setBoolean(1, status);
             sttm.setInt(2, id);

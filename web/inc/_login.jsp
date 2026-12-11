@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
+<%@taglib uri="jakarta.tags.functions" prefix="fn" %>
 <section class="auth-section">
   <div class="container">
     <div class="row d-flex justify-content-center align-items-center">
@@ -7,13 +8,13 @@
         <img src="${pageContext.request.contextPath}/assets/images/kem-oc-que-1.jpg" class="img-fluid auth-img" alt="Kem Lanh Shop">
       </div>
       <div class="col-md-8 col-lg-6 col-xl-4 offset-xl-1">
-        <form action="login" method="post" onsubmit="return validateLogin(this)">
+        <form action="login" method="post" onsubmit="return validateLogin(this)"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
             <h1 style="padding: 30px 0 30px 0">Thông tin đăng nhập</h1>
             <c:if test="${error_login != null}">
-            <div class="link-danger">${error_login}</div>
+            <div class="link-danger">${fn:escapeXml(error_login)}</div>
             </c:if>
             <c:if test="${success_register != null}">
-            <div class="text-success">${success_register}</div>
+            <div class="text-success">${fn:escapeXml(success_register)}</div>
             </c:if>
           <div class="form-outline mb-4">
             <input type="text" name="emailphone" required class="form-control form-control-lg"
