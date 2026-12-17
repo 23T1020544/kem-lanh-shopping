@@ -77,7 +77,7 @@
           <c:if test="${sessionScope.coupon != null}">
           <p class="mb-1">Đang dùng mã <strong>${fn:escapeXml(sessionScope.coupon.code)}</strong> (giảm ${sessionScope.coupon.percent}%). <a href="apply-coupon">Huỷ mã</a></p>
           </c:if>
-          <p class="text-muted small mb-0">Mã đang chạy: KEM10 giảm 10% cho đơn từ 100.000đ, KEM20 giảm 20% cho đơn từ 300.000đ.</p>
+          <p class="text-muted small mb-0">Mã đang chạy: KEM10 giảm 10% đơn từ 100.000đ, KEMMOI15 giảm 15% đơn từ 150.000đ, CUOITUAN20 giảm 20% đơn từ 250.000đ, SINHNHAT25 giảm 25% đơn từ 400.000đ.</p>
         </div>
       </div>
     </div>

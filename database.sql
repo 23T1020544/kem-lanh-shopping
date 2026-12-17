@@ -413,7 +413,10 @@ CREATE TABLE notifications (
 INSERT INTO coupons (id, code, percent, min_subtotal, max_discount, expiry_date, status, usage_limit, used_count) VALUES
 (1,'KEM10',10,100000,50000,'2027-12-31',1,200,35),
 (2,'KEM20',20,300000,100000,'2027-12-31',1,50,12),
-(3,'KEMNGON',15,200000,80000,'2027-06-30',1,100,20);
+(3,'KEMNGON',15,200000,80000,'2027-06-30',1,100,20),
+(4,'KEMMOI15',15,150000,60000,'2027-12-31',1,100,0),
+(5,'CUOITUAN20',20,250000,100000,'2027-06-30',1,100,0),
+(6,'SINHNHAT25',25,400000,150000,'2027-12-31',1,50,0);
 
 -- Danh gia mau (24)
 INSERT INTO reviews (id_user, id_product, rating, comment, created_at) VALUES

@@ -1,7 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib uri="jakarta.tags.core" prefix="c" %>
 <%@taglib uri="jakarta.tags.functions" prefix="fn" %>
-<div class="promo-strip">Miễn phí giao hàng cho đơn từ 300.000đ &nbsp;•&nbsp; Mã <strong>KEM10</strong> giảm 10% đơn từ 100.000đ &nbsp;•&nbsp; Hotline: <a href="tel:0901000001">0901 000 001</a></div>
+<div class="promo-strip">Miễn phí giao hàng cho đơn từ 300.000đ &nbsp;•&nbsp; Mã <strong>KEM10</strong> giảm 10% đơn từ 100.000đ &nbsp;•&nbsp; Mã <strong>KEMMOI15</strong> giảm 15% đơn từ 150.000đ &nbsp;•&nbsp; Mã <strong>CUOITUAN20</strong> giảm 20% đơn từ 250.000đ &nbsp;•&nbsp; Hotline: <a href="tel:0901000001">0901 000 001</a></div>
 <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <div class="container-fluid">
                 <a class="navbar-brand" href="home">

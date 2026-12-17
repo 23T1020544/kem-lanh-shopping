@@ -53,7 +53,7 @@ public class CouponImpl implements CouponDao {
         return null;
     }
 
-    public void insert(String code, int percent, double min_subtotal, double max_discount, String expiry_date, int usage_limit){
+    public boolean insert(String code, int percent, double min_subtotal, double max_discount, String expiry_date, int usage_limit){
         String sql = "insert into coupons(code, percent, min_subtotal, max_discount, expiry_date, status, usage_limit) values(?,?,?,?,?,1,?)";
         try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
@@ -65,8 +65,10 @@ public class CouponImpl implements CouponDao {
             else sttm.setDate(5, Date.valueOf(expiry_date));
             sttm.setInt(6, usage_limit);
             sttm.executeUpdate();
+            return true;
         } catch (SQLException ex) {
             System.getLogger(CouponImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return false;
         }
     }
 

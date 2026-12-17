@@ -47,22 +47,43 @@ public class AdminCouponServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
+        String msg;
+        boolean ok = false;
         try {
-            String code = request.getParameter("code").trim().toUpperCase();
-            int percent = Integer.parseInt(request.getParameter("percent"));
-            double min_subtotal = Double.parseDouble(request.getParameter("min_subtotal"));
-            double max_discount = Double.parseDouble(request.getParameter("max_discount"));
+            String code = request.getParameter("code") == null ? ""
+                    : request.getParameter("code").trim().toUpperCase().replaceAll("\\s+", "");
+            int percent = (int) parseMoney(request.getParameter("percent"));
+            double min_subtotal = parseMoney(request.getParameter("min_subtotal"));
+            double max_discount = parseMoney(request.getParameter("max_discount"));
             String expiry_date = request.getParameter("expiry_date");
             int usage_limit = 0;
-            try { usage_limit = Math.max(0, Integer.parseInt(request.getParameter("usage_limit"))); }
+            try { usage_limit = Math.max(0, (int) parseMoney(request.getParameter("usage_limit"))); }
             catch (Exception e) { usage_limit = 0; }
-            if (!code.isEmpty() && percent >= 1 && percent <= 90) {
-                Database.getCouponDao().insert(code, percent, min_subtotal, max_discount,
+            if (code.isEmpty()) {
+                msg = "Chưa nhập mã giảm giá!";
+            } else if (percent < 1 || percent > 90) {
+                msg = "Phần trăm giảm phải từ 1 đến 90!";
+            } else if (Database.getCouponDao().findByCode(code) != null) {
+                msg = "Mã " + code + " đã tồn tại, hãy chọn mã khác!";
+            } else {
+                ok = Database.getCouponDao().insert(code, percent, min_subtotal, max_discount,
                         expiry_date == null || expiry_date.isEmpty() ? null : expiry_date, usage_limit);
+                msg = ok ? "Đã thêm mã giảm giá " + code + " (" + percent + "%) thành công!"
+                        : "Thêm mã thất bại, kiểm tra lại dữ liệu hoặc database!";
             }
         } catch (Exception e) {
-            // du lieu khong hop le thi bo qua
+            msg = "Dữ liệu không hợp lệ: các ô số chỉ nhập số, ví dụ đơn tối thiểu nhập 100000!";
         }
+        request.getSession().setAttribute("msg_coupon", msg);
+        request.getSession().setAttribute("msg_coupon_ok", ok);
         response.sendRedirect("coupons");
+    }
+
+    /** Doc so tien chap nhan ca dang 100000, 100.000 va 100,000. */
+    private double parseMoney(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return 0;
+        }
+        return Double.parseDouble(value.trim().replace(".", "").replace(",", "").replace(" ", ""));
     }
 }
