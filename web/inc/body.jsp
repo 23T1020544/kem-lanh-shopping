@@ -107,8 +107,9 @@
         <c:forEach items="${lstCategory}" var="category">
         <section class="reveal">
             <div class="container my-5">
-                <header class="mb-4">
-                    <h3>${fn:escapeXml(category.name)}</h3>
+                <header class="mb-4 d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">${fn:escapeXml(category.name)}</h3>
+                    <a href="home?id_category=${category.id}" class="btn btn-outline-primary btn-sm">Xem thêm</a>
                 </header>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">
@@ -128,8 +129,9 @@
          <c:if test="${category.id==id_category}">
             <section class="reveal">
             <div class="container my-5">
-                <header class="mb-4">
-                    <h3>${fn:escapeXml(category.name)}</h3>
+                <header class="mb-4 d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">${fn:escapeXml(category.name)}</h3>
+                    <a href="home?id_category=${category.id}" class="btn btn-outline-primary btn-sm">Xem thêm</a>
                 </header>
                 <div class="row">
                     <c:forEach items="${lstProduct}" var="product">

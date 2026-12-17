@@ -54,15 +54,9 @@ public class ProductDetailServlet extends HttpServlet {
                 recentIds.remove(recentIds.size() - 1);
             }
             session.setAttribute("recentIds", recentIds);
-            java.util.List<Product> lstRecent = new java.util.ArrayList<>();
-            for (Integer rid : recentIds) {
-                if (rid != id) {
-                    Product rp = Database.getProductDao().find(rid);
-                    if (rp != null && rp.isStatus()) {
-                        lstRecent.add(rp);
-                    }
-                }
-            }
+            java.util.List<Integer> otherIds = new java.util.ArrayList<>(recentIds);
+            otherIds.remove(Integer.valueOf(id));
+            java.util.List<Product> lstRecent = Database.getProductDao().findByIds(otherIds);
             request.setAttribute("lstRecent", lstRecent);
             request.setAttribute("canReview", canReview);
             request.setAttribute("inWishlist", inWishlist);

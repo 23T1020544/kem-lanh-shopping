@@ -26,5 +26,7 @@ RUN chmod +x /usr/local/tomcat/docker-entrypoint.sh
 RUN mkdir -p /usr/local/tomcat/webapps/ROOT \
     && printf '<%%@ page contentType="text/html; charset=UTF-8" %%><%% response.sendRedirect("/kem_lanh_shopping/"); %%>' \
        > /usr/local/tomcat/webapps/ROOT/index.jsp
+# Nen gzip HTML/CSS/JS khi gui ve trinh duyet cho tai trang nhanh hon (17/12/2026)
+RUN sed -i 's|<Connector port="8080"|<Connector port="8080" compression="on" compressionMinSize="1024" compressibleMimeType="text/html,text/css,text/javascript,application/javascript,application/json"|' /usr/local/tomcat/conf/server.xml
 EXPOSE 8080
 CMD ["sh", "/usr/local/tomcat/docker-entrypoint.sh"]

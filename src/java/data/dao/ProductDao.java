@@ -13,6 +13,8 @@ import model.Product;
  */
 public interface ProductDao {
     public List<Product> findAll();
+    public List<Product> findHomeProducts(int perCategory);
+    public List<Product> findByIds(java.util.List<Integer> ids);
     public List<Product> findByCategory(int id_category);
     public List<Product> search(String keyword);
     public List<Product> findBestSellers(int limit);

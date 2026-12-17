@@ -17,7 +17,15 @@ import model.Category;
  */
 public class CategoryImpl implements CategoryDao {
 
+    // Danh muc it thay doi nhung hien o moi trang: cache 5 phut cho nhe database
+    private static volatile List<Category> cache;
+    private static volatile long cacheAt;
+
     public List<Category> findAll(){
+        List<Category> cached = cache;
+        if (cached != null && System.currentTimeMillis() - cacheAt < 5 * 60 * 1000) {
+            return cached;
+        }
         List<Category> lstCategory = new ArrayList<>();
         String str = "select * from categories";
         try (Connection con = MySQLDriver.getConnection()) {
@@ -31,9 +39,14 @@ public class CategoryImpl implements CategoryDao {
         } catch (SQLException ex) {
             System.getLogger(CategoryImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
+        if (!lstCategory.isEmpty()) {
+            cache = lstCategory;
+            cacheAt = System.currentTimeMillis();
+        }
         return lstCategory;
     }
     public void insert(String name){
+        cache = null;
         String sql = "insert into categories(name) values(?)";
         try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
@@ -44,6 +57,7 @@ public class CategoryImpl implements CategoryDao {
         }
     }
     public void delete(int id){
+        cache = null;
         String sql = "delete from categories where id=?";
         try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);
@@ -54,6 +68,7 @@ public class CategoryImpl implements CategoryDao {
         }
     }
     public void update(int id, String newName){
+        cache = null;
         String sql = "update categories set name=? where id=?";
         try (Connection con = MySQLDriver.getConnection()) {
             PreparedStatement sttm = con.prepareStatement(sql);

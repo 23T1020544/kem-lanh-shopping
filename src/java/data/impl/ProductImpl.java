@@ -241,4 +241,58 @@ public class ProductImpl implements ProductDao {
         }
         return 0;
     }
+
+    /** Trang chu: chi lay toi da perCategory san pham moi danh muc cho nhe trang. */
+    public List<Product> findHomeProducts(int perCategory){
+        List<Product> lstProduct = new ArrayList<>();
+        String sql = "select " + PRODUCT_COLS + " from products p" + RATING_JOIN
+                + " where p.id in (select id from (select id, row_number() over (partition by id_category order by id) as rn from products where status=1) t where rn <= ?)"
+                + " group by p.id order by p.id_category, p.id";
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            sttm.setInt(1, perCategory);
+            ResultSet rs = sttm.executeQuery();
+            while(rs.next()){
+                lstProduct.add(getProduct(rs));
+            }
+        } catch (SQLException ex) {
+            System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return lstProduct;
+    }
+
+    /** Lay nhieu san pham theo danh sach id trong 1 truy van, giu dung thu tu id. */
+    public List<Product> findByIds(java.util.List<Integer> ids){
+        List<Product> lstProduct = new ArrayList<>();
+        if (ids == null || ids.isEmpty()) {
+            return lstProduct;
+        }
+        StringBuilder placeholders = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            placeholders.append(i == 0 ? "?" : ",?");
+        }
+        String sql = "select " + PRODUCT_COLS + " from products p" + RATING_JOIN
+                + " where p.id in (" + placeholders + ") group by p.id";
+        java.util.Map<Integer, Product> byId = new java.util.HashMap<>();
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            for (int i = 0; i < ids.size(); i++) {
+                sttm.setInt(i + 1, ids.get(i));
+            }
+            ResultSet rs = sttm.executeQuery();
+            while(rs.next()){
+                Product p = getProduct(rs);
+                byId.put(p.getId(), p);
+            }
+        } catch (SQLException ex) {
+            System.getLogger(ProductImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        for (Integer id : ids) {
+            Product p = byId.get(id);
+            if (p != null && p.isStatus()) {
+                lstProduct.add(p);
+            }
+        }
+        return lstProduct;
+    }
 }
