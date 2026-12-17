@@ -95,4 +95,14 @@
       <p class="text-muted mt-3"><a href="login">Đăng nhập</a> và mua sản phẩm này để viết đánh giá.</p>
     </c:if>
   </div>
+
+    <c:if test="${not empty lstRecent}">
+    <header class="mb-4 mt-5"><h3>Bạn đã xem gần đây</h3></header>
+    <div class="row">
+      <c:forEach items="${lstRecent}" var="p">
+        <c:set var="cardProduct" value="${p}" scope="request"/>
+        <jsp:include page="_product-card.jsp"/>
+      </c:forEach>
+    </div>
+    </c:if>
 </section>

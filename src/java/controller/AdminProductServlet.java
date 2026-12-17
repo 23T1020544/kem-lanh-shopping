@@ -57,6 +57,10 @@ public class AdminProductServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
+        if ("import".equals(request.getParameter("action"))) {
+            importCsv(request, response);
+            return;
+        }
         String idParam = request.getParameter("id");
         String name = request.getParameter("name");
         String image = request.getParameter("image");
@@ -135,6 +139,88 @@ public class AdminProductServlet extends HttpServlet {
             Database.getProductDao().update(Integer.parseInt(idParam), id_category, image.trim(), name.trim(), price, quantity, status, description, ingredients);
         }
         response.sendRedirect(request.getContextPath() + "/admin/products");
+    }
+
+
+    /** Nhap san pham hang loat tu file CSV (UTF-8).
+     *  Cot: name,id_category,price,quantity,image,description,ingredients
+     *  Dong dau tien la tieu de se duoc bo qua. Dong loi bi bo qua, bao so dong thanh cong/that bai. */
+    private void importCsv(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        int ok = 0;
+        int fail = 0;
+        try {
+            Part part = request.getPart("csvFile");
+            java.util.Set<Integer> categoryIds = new java.util.HashSet<>();
+            for (model.Category c : Database.getCategoryDao().findAll()) {
+                categoryIds.add(c.getId());
+            }
+            try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(part.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;
+                boolean first = true;
+                while ((line = reader.readLine()) != null) {
+                    line = line.replace("\uFEFF", "").trim();
+                    if (line.isEmpty()) {
+                        continue;
+                    }
+                    if (first && line.toLowerCase().startsWith("name")) {
+                        first = false;
+                        continue;
+                    }
+                    first = false;
+                    try {
+                        java.util.List<String> cols = parseCsvLine(line);
+                        String name = cols.get(0).trim();
+                        int idCategory = Integer.parseInt(cols.get(1).trim());
+                        double price = Double.parseDouble(cols.get(2).trim());
+                        int quantity = Integer.parseInt(cols.get(3).trim());
+                        String image = cols.size() > 4 ? cols.get(4).trim() : "";
+                        String description = cols.size() > 5 ? cols.get(5).trim() : "";
+                        String ingredients = cols.size() > 6 ? cols.get(6).trim() : "";
+                        if (name.isEmpty() || !categoryIds.contains(idCategory) || price <= 0 || quantity < 0) {
+                            fail++;
+                            continue;
+                        }
+                        Database.getProductDao().insert(idCategory, image, name, price, quantity, true, description, ingredients);
+                        ok++;
+                    } catch (Exception e) {
+                        fail++;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            request.getSession().setAttribute("msg_admin", "Nhập CSV thất bại: không đọc được file. Kiểm tra lại định dạng file mẫu.");
+            response.sendRedirect(request.getContextPath() + "/admin/products");
+            return;
+        }
+        request.getSession().setAttribute("msg_admin",
+                "Nhập CSV xong: thành công " + ok + " sản phẩm, bỏ qua " + fail + " dòng lỗi.");
+        response.sendRedirect(request.getContextPath() + "/admin/products");
+    }
+
+    /** Tach mot dong CSV, ho tro dau nhay kep chua dau phay. */
+    private java.util.List<String> parseCsvLine(String line) {
+        java.util.List<String> cols = new java.util.ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        boolean inQuotes = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                if (inQuotes && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    cur.append('"');
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (ch == ',' && !inQuotes) {
+                cols.add(cur.toString());
+                cur.setLength(0);
+            } else {
+                cur.append(ch);
+            }
+        }
+        cols.add(cur.toString());
+        return cols;
     }
 
     @Override

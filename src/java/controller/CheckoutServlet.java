@@ -59,6 +59,13 @@ public class CheckoutServlet extends HttpServlet {
         }
         double shippingFee = data.utils.Constants.shippingFee(subtotal);
         double discount = currentDiscount(session, subtotal);
+        User user = (User) session.getAttribute("user");
+        int pointsBalance = user == null ? 0 : Database.getPointDao().getBalance(user.getId());
+        int pointsMax = (int) Math.min(pointsBalance,
+                Math.floor((subtotal - discount) * data.utils.Constants.POINTS_MAX_RATIO
+                        / data.utils.Constants.POINT_VALUE_VND));
+        request.setAttribute("pointsBalance", pointsBalance);
+        request.setAttribute("pointsMax", Math.max(0, pointsMax));
         request.setAttribute("subtotal", subtotal);
         request.setAttribute("shippingFee", shippingFee);
         request.setAttribute("discount", discount);
@@ -121,9 +128,22 @@ public class CheckoutServlet extends HttpServlet {
         }
         double discount = currentDiscount(session, subtotal);
         Coupon coupon = (Coupon) session.getAttribute("coupon");
-        double total = Math.max(0, subtotal + data.utils.Constants.shippingFee(subtotal) - discount);
+        int pointsUsed = 0;
+        try {
+            pointsUsed = Math.max(0, Integer.parseInt(request.getParameter("points_used")));
+        } catch (Exception e) {
+            pointsUsed = 0;
+        }
+        int pointsBalance = Database.getPointDao().getBalance(user.getId());
+        int pointsMax = (int) Math.min(pointsBalance,
+                Math.floor((subtotal - discount) * data.utils.Constants.POINTS_MAX_RATIO
+                        / data.utils.Constants.POINT_VALUE_VND));
+        pointsUsed = Math.min(pointsUsed, Math.max(0, pointsMax));
+        double pointsValue = pointsUsed * data.utils.Constants.POINT_VALUE_VND;
+        double total = Math.max(0, subtotal + data.utils.Constants.shippingFee(subtotal) - discount - pointsValue);
         Order order = new Order(0, user.getId(), name.trim(), phone.trim(), address.trim(), total, "PENDING", payment_method, "UNPAID", null);
         order.setDiscount(discount);
+        order.setPoints_used(pointsUsed);
         order.setCoupon_code(discount > 0 && coupon != null ? coupon.getCode() : null);
         int id_order = Database.getOrderDao().insert(order, cart);
         if (id_order < 0) {
@@ -135,6 +155,9 @@ public class CheckoutServlet extends HttpServlet {
             request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
             return;
         }
+        Database.getNotificationDao().notifyAdmins("Đơn hàng mới #" + id_order,
+                "Khách " + name.trim() + " vừa đặt đơn " + String.format("%,.0f", total) + " VNĐ (" + payment_method + ").",
+                "admin/orders");
         session.removeAttribute("cart");
         session.removeAttribute("coupon");
         session.setAttribute("cartCount", 0);

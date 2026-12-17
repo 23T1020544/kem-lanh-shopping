@@ -36,4 +36,10 @@ public class Constants {
         }
         return SHIPPING_FEE;
     }
+
+    // Diem tich luy thanh vien: don hoan thanh cong 1 diem moi 10.000d,
+    // dung diem tru tien 1 diem = 1.000d, toi da 50% tien hang sau giam gia
+    public static final double POINTS_EARN_PER_VND = 10000;
+    public static final double POINT_VALUE_VND = 1000;
+    public static final double POINTS_MAX_RATIO = 0.5;
 }

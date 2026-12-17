@@ -65,6 +65,29 @@
       </div>
     </div>
 
+
+    <div class="card p-4 mt-4">
+      <h4 class="mb-2">Điểm tích lũy thành viên: <span class="text-danger">${pointsBalance} điểm</span></h4>
+      <p class="text-muted">Đơn hoàn thành được cộng 1 điểm mỗi 10.000đ. Dùng điểm khi thanh toán: 1 điểm = 1.000đ, tối đa 50% tiền hàng.</p>
+      <c:if test="${empty lstPointTx}">
+        <p class="text-muted mb-0">Chưa có lịch sử điểm. Hoàn thành đơn hàng đầu tiên để bắt đầu tích điểm nhé!</p>
+      </c:if>
+      <c:if test="${not empty lstPointTx}">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Thời gian</th><th>Loại</th><th>Điểm</th><th>Nội dung</th></tr></thead>
+        <tbody>
+        <c:forEach items="${lstPointTx}" var="tx">
+          <tr>
+            <td>${tx.created_at}</td>
+            <td>${tx.typeLabel}</td>
+            <td class="${tx.points >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold'}">${tx.points >= 0 ? '+' : ''}${tx.points}</td>
+            <td>${fn:escapeXml(tx.note)}</td>
+          </tr>
+        </c:forEach>
+        </tbody>
+      </table>
+      </c:if>
+    </div>
     <div class="card p-4 mt-4">
       <h4 class="mb-3">Góp ý của tôi</h4>
       <c:if test="${empty lstMyContact}">

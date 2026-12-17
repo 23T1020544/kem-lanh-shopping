@@ -25,6 +25,11 @@ public class UserImpl implements UserDao {
             // DB chua co cot address thi bo qua
         }
         try {
+            user.setPoints(rs.getInt("points"));
+        } catch (SQLException ex) {
+            user.setPoints(0);
+        }
+        try {
             user.setStatus(rs.getBoolean("status"));
         } catch (SQLException ex) {
             // DB chua co cot status thi mac dinh dang hoat dong

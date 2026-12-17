@@ -26,4 +26,7 @@ public interface OrderDao {
     public int countByStatus(String status);
     public java.util.List<model.DailyRevenue> revenueLast7Days();
     public boolean cancelOrder(int id);
+    public java.util.List<model.StatRow> revenueLast6Months();
+    public java.util.List<model.StatRow> revenueByCategory();
+    public java.util.List<model.StatRow> topCustomers(int limit);
 }

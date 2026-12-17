@@ -58,6 +58,8 @@ public class CartServlet extends HttpServlet {
             return;
         }
         if (action != null && idParam != null) {
+            String toastMsg = null;
+            boolean toastOk = true;
             try {
                 int id = Integer.parseInt(idParam);
                 if (action.equals("add") || action.equals("buynow")) {
@@ -68,6 +70,9 @@ public class CartServlet extends HttpServlet {
                         addQty = 1;
                     }
                     Product product = Database.getProductDao().find(id);
+                    if (product != null) {
+                        toastMsg = "Đã thêm " + product.getName() + " vào giỏ hàng!";
+                    }
                     if (product != null && product.isStatus() && product.getQuantity() > 0) {
                         boolean found = false;
                         for (CartItem item : cart) {
@@ -78,6 +83,8 @@ public class CartServlet extends HttpServlet {
                                 } else {
                                     item.setQuantity(product.getQuantity());
                                     session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho!");
+                                    toastMsg = "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho, giỏ hàng đã lấy tối đa!";
+                                    toastOk = false;
                                 }
                                 found = true;
                                 break;
@@ -86,12 +93,16 @@ public class CartServlet extends HttpServlet {
                         if (!found) {
                             if (addQty > product.getQuantity()) {
                                 session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho!");
+                                toastMsg = "Sản phẩm " + product.getName() + " chỉ còn " + product.getQuantity() + " trong kho, giỏ hàng đã lấy tối đa!";
+                                toastOk = false;
                                 addQty = product.getQuantity();
                             }
                             cart.add(new CartItem(product, addQty));
                         }
                     } else if (product != null) {
                         session.setAttribute("cart_msg", "Sản phẩm " + product.getName() + " đã hết hàng hoặc ngừng bán!");
+                        toastMsg = "Sản phẩm " + product.getName() + " đã hết hàng hoặc ngừng bán!";
+                        toastOk = false;
                     }
                 } else if (action.equals("remove")) {
                     cart.removeIf(item -> item.getProduct().getId() == id);
@@ -116,6 +127,48 @@ public class CartServlet extends HttpServlet {
                 // bo qua tham so khong hop le
             }
             updateCartCount(session, cart);
+            if ("add".equals(action)) {
+                // Them vao gio: chi thong bao, o lai trang dang xem (khong sang trang gio hang)
+                if ("1".equals(request.getParameter("ajax"))) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    String msg = toastMsg == null ? "Đã thêm vào giỏ hàng!" : toastMsg;
+                    String json = "{\"ok\":" + toastOk
+                            + ",\"cartCount\":" + session.getAttribute("cartCount")
+                            + ",\"message\":\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
+                    response.getWriter().write(json);
+                    return;
+                }
+                if (toastMsg != null) {
+                    session.setAttribute("toast_msg", toastMsg);
+                    session.setAttribute("toast_msg_json",
+                            "\"" + toastMsg.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
+                    session.setAttribute("toast_ok", toastOk);
+                }
+                String referer = request.getHeader("Referer");
+                response.sendRedirect(referer != null && !referer.isEmpty() ? referer : "home");
+                return;
+            }
+            if ("add".equals(action)) {
+                // Them vao gio: chi thong bao, o lai trang dang xem (khong sang trang gio hang)
+                if ("1".equals(request.getParameter("ajax"))) {
+                    response.setContentType("application/json;charset=UTF-8");
+                    String msg = toastMsg == null ? "Đã thêm vào giỏ hàng!" : toastMsg;
+                    String json = "{\"ok\":" + toastOk
+                            + ",\"cartCount\":" + session.getAttribute("cartCount")
+                            + ",\"message\":\"" + msg.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
+                    response.getWriter().write(json);
+                    return;
+                }
+                if (toastMsg != null) {
+                    session.setAttribute("toast_msg", toastMsg);
+                    session.setAttribute("toast_msg_json",
+                            "\"" + toastMsg.replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
+                    session.setAttribute("toast_ok", toastOk);
+                }
+                String referer = request.getHeader("Referer");
+                response.sendRedirect(referer != null && !referer.isEmpty() ? referer : "home");
+                return;
+            }
             response.sendRedirect("buynow".equals(action) ? "checkout" : "cart");
             return;
         }

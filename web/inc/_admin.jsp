@@ -78,6 +78,51 @@
         <a href="admin/contacts" class="btn btn-outline-danger">Xem và xử lý góp ý</a>
       </div>
     </div>
+
+    <h3 class="mt-5">Báo cáo thống kê nâng cao</h3>
+    <p>Tỉ lệ đơn bị hủy: <strong class="text-danger"><fmt:formatNumber value="${cancelRate}" maxFractionDigits="1"/>%</strong> trên tổng số đơn.</p>
+    <div class="row">
+      <div class="col-md-6">
+        <h5>Doanh thu 6 tháng gần nhất</h5>
+        <c:if test="${empty revenue6Months}"><p class="text-muted">Chưa có dữ liệu.</p></c:if>
+        <c:forEach items="${revenue6Months}" var="r">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span style="width:64px">${r.label}</span>
+            <div class="progress flex-grow-1" style="height:20px">
+              <div class="progress-bar" role="progressbar" style="width:${maxRevenue6 > 0 ? r.value * 100 / maxRevenue6 : 0}%;background-color:#d6336c"></div>
+            </div>
+            <span style="min-width:150px" class="text-end"><fmt:formatNumber value="${r.value}" type="number"/> VNĐ (${r.count} đơn)</span>
+          </div>
+        </c:forEach>
+      </div>
+      <div class="col-md-6">
+        <h5>Doanh thu theo danh mục</h5>
+        <c:if test="${empty revenueByCategory}"><p class="text-muted">Chưa có dữ liệu.</p></c:if>
+        <c:forEach items="${revenueByCategory}" var="r">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span style="width:130px">${fn:escapeXml(r.label)}</span>
+            <div class="progress flex-grow-1" style="height:20px">
+              <div class="progress-bar" role="progressbar" style="width:${maxRevenueCat > 0 ? r.value * 100 / maxRevenueCat : 0}%;background-color:#e75480"></div>
+            </div>
+            <span style="min-width:150px" class="text-end"><fmt:formatNumber value="${r.value}" type="number"/> VNĐ (${r.count} món)</span>
+          </div>
+        </c:forEach>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <h5>Khách mua nhiều nhất (top 5)</h5>
+        <table class="table table-bordered">
+          <thead><tr><th>Khách hàng</th><th>Số đơn</th><th>Tổng chi tiêu</th></tr></thead>
+          <tbody>
+          <c:forEach items="${topCustomers}" var="r">
+            <tr><td>${fn:escapeXml(r.label)}</td><td>${r.count}</td><td><fmt:formatNumber value="${r.value}" type="number"/> VNĐ</td></tr>
+          </c:forEach>
+          <c:if test="${empty topCustomers}"><tr><td colspan="3">Chưa có dữ liệu.</td></tr></c:if>
+          </tbody>
+        </table>
+      </div>
+    </div>
     <h3 class="mt-5">Đơn hàng gần đây</h3>
     <table class="table table-bordered">
       <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>

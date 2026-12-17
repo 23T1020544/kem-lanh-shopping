@@ -42,6 +42,28 @@ public class ProductDetailServlet extends HttpServlet {
                         && Database.getReviewDao().findByUserAndProduct(user.getId(), id) == null;
                 inWishlist = Database.getWishlistDao().contains(user.getId(), id);
             }
+            // San pham da xem gan day (luu trong session, moi nhat truoc, toi da 8)
+            jakarta.servlet.http.HttpSession session = request.getSession();
+            java.util.List<Integer> recentIds = (java.util.List<Integer>) session.getAttribute("recentIds");
+            if (recentIds == null) {
+                recentIds = new java.util.ArrayList<>();
+            }
+            recentIds.remove(Integer.valueOf(id));
+            recentIds.add(0, id);
+            while (recentIds.size() > 8) {
+                recentIds.remove(recentIds.size() - 1);
+            }
+            session.setAttribute("recentIds", recentIds);
+            java.util.List<Product> lstRecent = new java.util.ArrayList<>();
+            for (Integer rid : recentIds) {
+                if (rid != id) {
+                    Product rp = Database.getProductDao().find(rid);
+                    if (rp != null && rp.isStatus()) {
+                        lstRecent.add(rp);
+                    }
+                }
+            }
+            request.setAttribute("lstRecent", lstRecent);
             request.setAttribute("canReview", canReview);
             request.setAttribute("inWishlist", inWishlist);
             request.setAttribute("title", product.getName());

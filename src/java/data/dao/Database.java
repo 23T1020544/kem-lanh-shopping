@@ -11,6 +11,8 @@ import data.impl.OrderImpl;
 import data.impl.ProductImpl;
 import data.impl.ReviewImpl;
 import data.impl.ServiceReviewImpl;
+import data.impl.PointImpl;
+import data.impl.NotificationImpl;
 import data.impl.UserImpl;
 import data.impl.WishlistImpl;
 
@@ -46,5 +48,11 @@ public class Database {
     }
     public static ServiceReviewDao getServiceReviewDao(){
         return new ServiceReviewImpl();
+    }
+    public static PointDao getPointDao(){
+        return new PointImpl();
+    }
+    public static NotificationDao getNotificationDao(){
+        return new NotificationImpl();
     }
 }

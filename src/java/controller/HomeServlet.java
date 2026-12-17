@@ -85,6 +85,17 @@ public class HomeServlet extends HttpServlet {
         } else {
             request.setAttribute("lstProduct", Database.getProductDao().findAll());
             request.setAttribute("lstBestSeller", Database.getProductDao().findBestSellers(8));
+            java.util.List<Integer> recentIds = (java.util.List<Integer>) request.getSession().getAttribute("recentIds");
+            if (recentIds != null && !recentIds.isEmpty()) {
+                java.util.List<model.Product> lstRecent = new java.util.ArrayList<>();
+                for (Integer rid : recentIds) {
+                    model.Product rp = Database.getProductDao().find(rid);
+                    if (rp != null && rp.isStatus()) {
+                        lstRecent.add(rp);
+                    }
+                }
+                request.setAttribute("lstRecent", lstRecent);
+            }
         }
         request.setAttribute("id_category", id_category);
         request.setAttribute("title", "Trang chủ - Kem Lạnh Shop");

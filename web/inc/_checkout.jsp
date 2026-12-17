@@ -38,6 +38,14 @@
               <label class="form-check-label" for="payMomo">Ví MoMo (giả lập)</label>
             </div>
           </div>
+          <c:if test="${pointsBalance > 0}">
+          <div class="card p-3 mb-3">
+            <h5 class="mb-2">Điểm tích lũy của bạn: <span class="text-danger fw-bold">${pointsBalance} điểm</span></h5>
+            <label class="form-label">Dùng điểm trừ tiền (1 điểm = 1.000đ, tối đa ${pointsMax} điểm cho đơn này)</label>
+            <input type="number" name="points_used" value="0" min="0" max="${pointsMax}" class="form-control" style="max-width:220px"/>
+            <div class="form-text">Số tiền trừ bằng điểm sẽ được tính vào tổng đơn khi đặt hàng. Đơn hoàn thành bạn được cộng thêm 1 điểm mỗi 10.000đ.</div>
+          </div>
+          </c:if>
           <button type="submit" class="btn btn-primary btn-lg">Đặt hàng</button>
         </form>
       </div>

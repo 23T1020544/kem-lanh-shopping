@@ -39,6 +39,12 @@
       </c:forEach>
       </tbody>
     </table>
+    <c:if test="${order.points_used > 0}">
+    <p class="text-end mb-1">Đã dùng <strong>${order.points_used} điểm</strong> trừ tiền cho đơn này.</p>
+    </c:if>
+    <c:if test="${order.points_earned > 0}">
+    <p class="text-end mb-1 text-success">Đơn này đã cộng <strong>+${order.points_earned} điểm</strong> tích lũy cho bạn.</p>
+    </c:if>
     <h4 class="text-end">Tổng cộng: <span class="text-danger"><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</span></h4>
 
     <c:if test="${sessionScope.msg_order != null}">

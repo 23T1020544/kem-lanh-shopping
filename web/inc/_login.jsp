@@ -29,7 +29,6 @@
               style="padding-left: 2.5rem; padding-right: 2.5rem;">Đăng nhập</button>
             <p class="small fw-bold mt-2 pt-1 mb-0">Chưa có tài khoản? <a href="register" class="link-danger">Đăng ký</a></p>
             <p class="small mt-1 mb-0"><a href="forgot-password" class="link-danger">Quên mật khẩu?</a></p>
-            <p class="small mt-2">Tài khoản mẫu - Admin: admin@kemlanh.vn / admin123 &nbsp;|&nbsp; Khách: khach3@gmail.com / 123456</p>
           </div>
         </form>
       </div>

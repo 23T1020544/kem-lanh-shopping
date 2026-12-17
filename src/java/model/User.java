@@ -12,6 +12,7 @@ public class User {
     String name, email, phone, password, role;
     String address;
     boolean status = true;
+    int points;
 
     public User(int id, String name, String email, String phone, String password, String role) {
         this.id = id;
@@ -22,6 +23,8 @@ public class User {
         this.role = role;
     }
 
+    public int getPoints() { return points; }
+    public void setPoints(int points) { this.points = points; }
     public int getId() {
         return id;
     }

@@ -27,6 +27,8 @@ public class OrderImpl implements OrderDao {
         try {
             order.setDiscount(rs.getDouble("discount"));
             order.setCoupon_code(rs.getString("coupon_code"));
+            order.setPoints_used(rs.getInt("points_used"));
+            order.setPoints_earned(rs.getInt("points_earned"));
         } catch (SQLException ex) {
             // database cu chua co cot giam gia thi bo qua
         }
@@ -35,7 +37,7 @@ public class OrderImpl implements OrderDao {
 
     public int insert(Order order, List<CartItem> cart){
         int id_order = -1;
-        String sql = "insert into orders(id_user, customer_name, phone, address, total, discount, coupon_code, status, payment_method, payment_status) values(?,?,?,?,?,?,?,'PENDING',?,?)";
+        String sql = "insert into orders(id_user, customer_name, phone, address, total, discount, coupon_code, points_used, status, payment_method, payment_status) values(?,?,?,?,?,?,?,?, 'PENDING',?,?)";
         String sqlDetail = "insert into order_details(id_order, id_product, product_name, price, quantity) values(?,?,?,?,?)";
         // Chi tru kho khi con du hang, tranh ton kho am khi nhieu khach dat cung luc
         String sqlStock = "update products set quantity = quantity - ? where id=? and quantity >= ?";
@@ -50,8 +52,9 @@ public class OrderImpl implements OrderDao {
                 sttm.setDouble(5, order.getTotal());
                 sttm.setDouble(6, order.getDiscount());
                 sttm.setString(7, order.getCoupon_code());
-                sttm.setString(8, order.getPayment_method());
-                sttm.setString(9, order.getPayment_status());
+                sttm.setInt(8, order.getPoints_used());
+                sttm.setString(9, order.getPayment_method());
+                sttm.setString(10, order.getPayment_status());
                 sttm.executeUpdate();
                 ResultSet rs = sttm.getGeneratedKeys();
                 if(rs.next()){
@@ -80,6 +83,24 @@ public class OrderImpl implements OrderDao {
                     if (stCoupon.executeUpdate() == 0) {
                         throw new SQLException("Ma giam gia " + order.getCoupon_code() + " da het luot su dung");
                     }
+                }
+                if (order.getPoints_used() > 0) {
+                    PreparedStatement stPoint = con.prepareStatement(
+                        "update users set points = points - ? where id=? and points >= ?");
+                    stPoint.setInt(1, order.getPoints_used());
+                    stPoint.setInt(2, order.getId_user());
+                    stPoint.setInt(3, order.getPoints_used());
+                    if (stPoint.executeUpdate() == 0) {
+                        throw new SQLException("Khach khong du diem tich luy");
+                    }
+                    PreparedStatement stTx = con.prepareStatement(
+                        "insert into point_transactions(id_user, id_order, points, type, note) values(?,?,?,?,?)");
+                    stTx.setInt(1, order.getId_user());
+                    stTx.setInt(2, id_order);
+                    stTx.setInt(3, -order.getPoints_used());
+                    stTx.setString(4, "USE");
+                    stTx.setString(5, "Dùng điểm trừ tiền đơn hàng #" + id_order);
+                    stTx.executeUpdate();
                 }
                 con.commit();
             } catch (SQLException ex) {
@@ -247,6 +268,8 @@ public class OrderImpl implements OrderDao {
                 sttm.setInt(1, id);
                 sttm.executeUpdate();
                 con.commit();
+                // Hoan diem da dung (neu co) sau khi huy don thanh cong
+                new PointImpl().refundForOrder(id);
                 return true;
             } catch (SQLException ex) {
                 try { con.rollback(); } catch (SQLException e) { }
@@ -259,5 +282,58 @@ public class OrderImpl implements OrderDao {
             System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             return false;
         }
+    }
+
+    public java.util.List<model.StatRow> revenueLast6Months(){
+        java.util.List<model.StatRow> lst = new ArrayList<>();
+        String sql = "select date_format(created_at, '%m/%Y') as label, coalesce(sum(total),0) as revenue, count(*) as cnt "
+                + "from orders where status <> 'CANCELLED' and created_at >= date_sub(curdate(), interval 6 month) "
+                + "group by year(created_at), month(created_at), label order by year(created_at), month(created_at)";
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            ResultSet rs = sttm.executeQuery();
+            while (rs.next()) {
+                lst.add(new model.StatRow(rs.getString("label"), rs.getDouble("revenue"), rs.getLong("cnt")));
+            }
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return lst;
+    }
+
+    public java.util.List<model.StatRow> revenueByCategory(){
+        java.util.List<model.StatRow> lst = new ArrayList<>();
+        String sql = "select c.name as label, coalesce(sum(d.price * d.quantity),0) as revenue, coalesce(sum(d.quantity),0) as cnt "
+                + "from order_details d join orders o on o.id = d.id_order "
+                + "join products p on p.id = d.id_product join categories c on c.id = p.id_category "
+                + "where o.status <> 'CANCELLED' group by c.id, c.name order by revenue desc";
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            ResultSet rs = sttm.executeQuery();
+            while (rs.next()) {
+                lst.add(new model.StatRow(rs.getString("label"), rs.getDouble("revenue"), rs.getLong("cnt")));
+            }
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return lst;
+    }
+
+    public java.util.List<model.StatRow> topCustomers(int limit){
+        java.util.List<model.StatRow> lst = new ArrayList<>();
+        String sql = "select u.name as label, coalesce(sum(o.total),0) as revenue, count(*) as cnt "
+                + "from orders o join users u on u.id = o.id_user "
+                + "where o.status <> 'CANCELLED' group by u.id, u.name order by revenue desc limit ?";
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            sttm.setInt(1, limit);
+            ResultSet rs = sttm.executeQuery();
+            while (rs.next()) {
+                lst.add(new model.StatRow(rs.getString("label"), rs.getDouble("revenue"), rs.getLong("cnt")));
+            }
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return lst;
     }
 }

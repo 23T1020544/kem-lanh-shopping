@@ -37,7 +37,26 @@ public class AdminOrderServlet extends HttpServlet {
             String[] valid = {"PENDING", "CONFIRMED", "SHIPPING", "COMPLETED", "CANCELLED"};
             for (String s : valid) {
                 if (s.equals(status)) {
+                    model.Order before = Database.getOrderDao().find(id);
                     Database.getOrderDao().updateStatus(id, status);
+                    if (before != null && !status.equals(before.getStatus())) {
+                        String label = "PENDING".equals(status) ? "Chờ xác nhận"
+                                : "CONFIRMED".equals(status) ? "Đã xác nhận"
+                                : "SHIPPING".equals(status) ? "Đang giao"
+                                : "COMPLETED".equals(status) ? "Hoàn thành" : "Đã hủy";
+                        String msg = "Đơn hàng #" + id + " của bạn đã chuyển sang trạng thái: " + label + ".";
+                        if ("COMPLETED".equals(status)) {
+                            int earn = Database.getPointDao().awardForOrder(id);
+                            if (earn > 0) {
+                                msg += " Bạn được cộng " + earn + " điểm tích lũy.";
+                            }
+                        }
+                        if ("CANCELLED".equals(status)) {
+                            Database.getPointDao().refundForOrder(id);
+                        }
+                        Database.getNotificationDao().notifyUser(before.getId_user(),
+                                "Cập nhật đơn hàng #" + id, msg, "orders?id=" + id);
+                    }
                     break;
                 }
             }

@@ -80,6 +80,8 @@ public class PageServlet extends HttpServlet {
             boolean ok = Database.getContactDao().insert(id_user, id_order, type, name.trim(), email.trim(),
                     phone == null ? null : phone.trim(), message.trim());
             if (ok) {
+                Database.getNotificationDao().notifyAdmins("Góp ý mới từ khách",
+                        name.trim() + " vừa gửi nội dung loại " + type + ".", "admin/contacts");
                 request.setAttribute("msg_contact", "Cảm ơn bạn đã gửi góp ý! Shop sẽ xử lý và phản hồi qua email/số điện thoại của bạn trong thời gian sớm nhất." + (id_user != null ? " Bạn có thể xem trạng thái xử lý trong trang Tài khoản cá nhân." : ""));
             } else {
                 error = "Gửi liên hệ thất bại, vui lòng thử lại hoặc gọi hotline 0901 000 001!";

@@ -36,6 +36,17 @@ public class AdminContactServlet extends HttpServlet {
                 String reply = request.getParameter("reply");
                 Database.getContactDao().updateStatus(id, status,
                         reply == null || reply.trim().isEmpty() ? null : reply.trim());
+                for (model.Contact ct : Database.getContactDao().findAll()) {
+                    if (ct.getId() == id && ct.getId_user() != null) {
+                        Database.getNotificationDao().notifyUser(ct.getId_user(),
+                                "Shop đã phản hồi góp ý của bạn",
+                                reply == null || reply.trim().isEmpty()
+                                        ? "Góp ý của bạn đang được shop xử lý."
+                                        : reply.trim(),
+                                "profile");
+                        break;
+                    }
+                }
                 request.getSession().setAttribute("msg_admin", "Đã cập nhật trạng thái xử lý tin nhắn.");
             } catch (NumberFormatException e) {
                 // bo qua id khong hop le

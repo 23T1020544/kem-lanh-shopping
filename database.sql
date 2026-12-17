@@ -16,7 +16,8 @@ CREATE TABLE users (
   password VARCHAR(100) NOT NULL,
   role VARCHAR(20) NOT NULL DEFAULT 'user',
   address VARCHAR(255),
-  status TINYINT(1) NOT NULL DEFAULT 1
+  status TINYINT(1) NOT NULL DEFAULT 1,
+  points INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE categories (
   id INT PRIMARY KEY AUTO_INCREMENT,
@@ -43,6 +44,8 @@ CREATE TABLE orders (
   total DOUBLE NOT NULL,
   discount DOUBLE NOT NULL DEFAULT 0,
   coupon_code VARCHAR(50) NULL,
+  points_used INT NOT NULL DEFAULT 0,
+  points_earned INT NOT NULL DEFAULT 0,
   status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
   payment_method VARCHAR(20) NOT NULL DEFAULT 'COD',
   payment_status VARCHAR(20) NOT NULL DEFAULT 'UNPAID',
@@ -381,6 +384,31 @@ CREATE TABLE service_reviews (
   CONSTRAINT fk_service_reviews_order FOREIGN KEY (id_order) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Lich su diem tich luy thanh vien (EARN cong, USE dung, REFUND hoan khi huy don)
+CREATE TABLE point_transactions (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_user INT NOT NULL,
+  id_order INT NULL,
+  points INT NOT NULL,
+  type VARCHAR(10) NOT NULL,
+  note VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_point_tx_user FOREIGN KEY (id_user) REFERENCES users(id),
+  CONSTRAINT fk_point_tx_order FOREIGN KEY (id_order) REFERENCES orders(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Thong bao trong web cho khach va admin
+CREATE TABLE notifications (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  id_user INT NOT NULL,
+  title VARCHAR(150) NOT NULL,
+  message VARCHAR(500),
+  link VARCHAR(255),
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notifications_user FOREIGN KEY (id_user) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Ma giam gia mau
 INSERT INTO coupons (id, code, percent, min_subtotal, max_discount, expiry_date, status, usage_limit, used_count) VALUES
 (1,'KEM10',10,100000,50000,'2027-12-31',1,200,35),
@@ -426,3 +454,18 @@ INSERT INTO contacts (id_user, id_order, type, name, email, phone, message, stat
 -- Danh gia dich vu mau (don da hoan thanh)
 INSERT INTO service_reviews (id_user, id_order, rating, comment, created_at)
 SELECT id_user, id, 5, 'Giao nhanh, kem còn lạnh nguyên, đóng gói cẩn thận!', created_at FROM orders WHERE status='COMPLETED' ORDER BY id LIMIT 3;
+
+-- Diem tich luy mau cho mot so khach hang
+UPDATE users SET points = 120 WHERE id = 3;
+UPDATE users SET points = 85 WHERE id = 4;
+UPDATE users SET points = 40 WHERE id = 5;
+INSERT INTO point_transactions (id_user, id_order, points, type, note, created_at) VALUES
+(3, NULL, 150, 'EARN', 'Tích điểm từ các đơn hàng đã hoàn thành', '2026-12-01 10:00:00'),
+(3, NULL, -30, 'USE', 'Dùng điểm trừ tiền đơn hàng', '2026-12-05 15:30:00'),
+(4, NULL, 85, 'EARN', 'Tích điểm từ các đơn hàng đã hoàn thành', '2026-12-03 09:15:00'),
+(5, NULL, 40, 'EARN', 'Tích điểm từ các đơn hàng đã hoàn thành', '2026-12-06 20:45:00');
+
+-- Thong bao mau
+INSERT INTO notifications (id_user, title, message, link, is_read, created_at) VALUES
+(1, 'Chào mừng đến Kem Lạnh Shop', 'Hệ thống thông báo đã sẵn sàng: đơn mới và góp ý mới sẽ hiện tại đây.', 'admin/contacts', 0, NOW()),
+(3, 'Bạn có 120 điểm tích lũy', 'Dùng điểm để trừ tiền ở lần thanh toán tiếp theo, 1 điểm = 1.000đ.', 'profile', 0, NOW());

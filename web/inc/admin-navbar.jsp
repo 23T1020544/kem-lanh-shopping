@@ -13,6 +13,7 @@
       <a class="nav-link" href="${pageContext.request.contextPath}/admin/categories">Danh mục</a>
       <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">Người dùng</a>
       <a class="nav-link" href="${pageContext.request.contextPath}/admin/contacts">CSKH - Góp ý<c:if test="${newContactCount > 0}"> <span class="badge bg-danger">${newContactCount}</span></c:if></a>
+      <a class="nav-link" href="${pageContext.request.contextPath}/notifications">&#128276; Thông báo<c:if test="${notifCount > 0}"> <span class="badge bg-danger">${notifCount}</span></c:if></a>
       <a class="nav-link" href="${pageContext.request.contextPath}/home">Xem trang bán hàng</a>
       <a class="nav-link" href="${pageContext.request.contextPath}/logout">Đăng xuất (${fn:escapeXml(username)})</a>
     </div>

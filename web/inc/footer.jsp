@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib uri="jakarta.tags.core" prefix="c" %>
 
         <!-- Footer -->
         <footer class="text-center text-lg-start text-white" style="background-color: #1c2331">
@@ -83,9 +84,13 @@
           </form>
         </div>
         <script>window.CTX = '${pageContext.request.contextPath}';</script>
-        <script src="${pageContext.request.contextPath}/assets/js/search.js"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/hover-video.js"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/chat.js"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/ui.js"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/search.js?v=20261211"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/hover-video.js?v=20261211"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/chat.js?v=20261211"></script>
+        <c:if test="${sessionScope.toast_msg != null}">
+        <script>window.__toastMsg = ${sessionScope.toast_msg_json}; window.__toastOk = ${sessionScope.toast_ok};</script>
+        <c:remove var="toast_msg" scope="session"/><c:remove var="toast_ok" scope="session"/><c:remove var="toast_msg_json" scope="session"/>
+        </c:if>
+        <script src="${pageContext.request.contextPath}/assets/js/ui.js?v=20261217"></script>
     </body>
 </html>

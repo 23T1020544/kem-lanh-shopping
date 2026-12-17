@@ -48,13 +48,32 @@
                     </ul>
                   </li>
                   </c:if>
+                  <c:if test="${user!=null}">
+                  <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thông báo">
+                      &#128276;<c:if test="${notifCount > 0}"><span class="badge bg-danger">${notifCount}</span></c:if>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="min-width:320px">
+                      <c:if test="${empty lstNotification}">
+                        <li><span class="dropdown-item-text text-muted">Chưa có thông báo nào.</span></li>
+                      </c:if>
+                      <c:forEach items="${lstNotification}" var="n">
+                        <li><a class="dropdown-item ${n.read ? '' : 'fw-bold'}" href="notifications?id=${n.id}" style="white-space:normal">
+                          ${fn:escapeXml(n.title)}<br/><small class="text-muted">${fn:escapeXml(n.message)}</small>
+                        </a></li>
+                      </c:forEach>
+                      <li><hr class="dropdown-divider"/></li>
+                      <li><a class="dropdown-item text-center" href="notifications">Xem tất cả thông báo</a></li>
+                    </ul>
+                  </li>
+                  </c:if>
                   <li class="nav-item">
                     <a class="nav-link" href="wishlist" title="Sản phẩm yêu thích">&#10084; Yêu thích</a>
                   </li>
                   <li class="nav-item">
                       <a class="nav-link" href="cart">
                           <img src="${pageContext.request.contextPath}/assets/icon/cart.png" width="25" height="25"/>
-                          <i>${sessionScope.cartCount == null ? 0 : sessionScope.cartCount}</i>
+                          <i id="cartCountBadge">${sessionScope.cartCount == null ? 0 : sessionScope.cartCount}</i>
                       </a>
                   </li>
                 </ul>

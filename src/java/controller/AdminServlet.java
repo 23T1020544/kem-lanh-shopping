@@ -59,6 +59,24 @@ public class AdminServlet extends HttpServlet {
         request.setAttribute("serviceAvg", Database.getServiceReviewDao().avgRating());
         request.setAttribute("serviceCount", Database.getServiceReviewDao().countAll());
         request.setAttribute("lstServiceReview", Database.getServiceReviewDao().findRecent(5));
+        java.util.List<model.StatRow> revenue6 = Database.getOrderDao().revenueLast6Months();
+        double maxRevenue6 = 0;
+        for (model.StatRow r : revenue6) {
+            maxRevenue6 = Math.max(maxRevenue6, r.getValue());
+        }
+        request.setAttribute("revenue6Months", revenue6);
+        request.setAttribute("maxRevenue6", maxRevenue6);
+        java.util.List<model.StatRow> revenueCat = Database.getOrderDao().revenueByCategory();
+        double maxRevenueCat = 0;
+        for (model.StatRow r : revenueCat) {
+            maxRevenueCat = Math.max(maxRevenueCat, r.getValue());
+        }
+        request.setAttribute("revenueByCategory", revenueCat);
+        request.setAttribute("maxRevenueCat", maxRevenueCat);
+        request.setAttribute("topCustomers", Database.getOrderDao().topCustomers(5));
+        int totalOrders = Database.getOrderDao().findAll().size();
+        int cancelledOrders = Database.getOrderDao().countByStatus("CANCELLED");
+        request.setAttribute("cancelRate", totalOrders == 0 ? 0 : cancelledOrders * 100.0 / totalOrders);
         request.setAttribute("title", "Quản trị - Kem Lạnh Shop");
         request.getRequestDispatcher("/views/admin/dashboard.jsp").forward(request, response);
     }

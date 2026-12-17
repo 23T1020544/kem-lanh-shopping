@@ -24,6 +24,8 @@ public class ProfileServlet extends HttpServlet {
         User user = (User) request.getSession().getAttribute("user");
         if (user != null) {
             request.setAttribute("lstMyContact", Database.getContactDao().findByUser(user.getId()));
+            request.setAttribute("pointsBalance", Database.getPointDao().getBalance(user.getId()));
+            request.setAttribute("lstPointTx", Database.getPointDao().findByUser(user.getId()));
         }
         request.setAttribute("title", "Tài khoản của tôi");
         request.getRequestDispatcher("/views/profile.jsp").forward(request, response);

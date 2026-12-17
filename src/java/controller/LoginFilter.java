@@ -16,7 +16,7 @@ import model.User;
  * trang thanh cong va lich su don hang. Chua dang nhap thi chuyen ve
  * trang dang nhap, cac servlet khong can lap lai doan kiem tra nay.
  */
-@WebFilter(filterName = "LoginFilter", urlPatterns = {"/checkout", "/bank-transfer", "/momo", "/checkout-success", "/orders", "/wishlist", "/review", "/apply-coupon", "/qr-code", "/profile", "/invoice", "/service-review"})
+@WebFilter(filterName = "LoginFilter", urlPatterns = {"/checkout", "/bank-transfer", "/momo", "/checkout-success", "/orders", "/wishlist", "/review", "/apply-coupon", "/qr-code", "/profile", "/invoice", "/service-review", "/notifications"})
 public class LoginFilter implements Filter {
 
     @Override

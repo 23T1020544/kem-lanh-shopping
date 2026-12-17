@@ -91,6 +91,19 @@
                 </div>
             </div>
         </section>
+        <c:if test="${not empty lstRecent}">
+        <section class="reveal">
+            <div class="container my-5">
+                <header class="mb-4"><h3>Bạn đã xem gần đây</h3></header>
+                <div class="row">
+                    <c:forEach items="${lstRecent}" var="product">
+                      <c:set var="cardProduct" value="${product}" scope="request"/>
+                      <jsp:include page="_product-card.jsp"/>
+                    </c:forEach>
+                </div>
+            </div>
+        </section>
+        </c:if>
         <c:forEach items="${lstCategory}" var="category">
         <section class="reveal">
             <div class="container my-5">
