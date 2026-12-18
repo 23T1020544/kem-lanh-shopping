@@ -28,8 +28,9 @@ import model.User;
  * - Ma giam gia dang con hieu luc (bang coupons)
  * - Trang thai don hang cua chinh khach dang dang nhap (bang orders)
  * - Cac cau hoi co dinh: phi ship, thanh toan, gio mo cua, dia chi
- * Cau hoi tu van tu nhien duoc bo sung bang AI Gemini neu co bien moi truong
- * GEMINI_API_KEY; khong co khoa hoac AI loi thi van tra loi bang SQL nhu cu.
+ * Moi cau hoi deu duoc AI Gemini tra loi neu co bien moi truong
+ * GEMINI_API_KEY, dua tren du lieu that truy van tu database kem theo;
+ * khong co khoa hoac AI loi thi van tra loi bang SQL nhu cu.
  * Tra ve JSON {reply, products:[...]} de chat.js hien kem the san pham.
  */
 @WebServlet(name = "ChatServlet", urlPatterns = {"/chat"})
@@ -237,12 +238,22 @@ public class ChatServlet extends HttpServlet {
         return sb.toString();
     }
 
-    /** Thu hoi AI Gemini; khong co khoa hoac AI loi thi tra null de dung SQL. */
-    private String askAi(String message) {
+    /**
+     * Hoi AI Gemini tra loi dua tren du kien that vua truy van tu database.
+     * Khong co khoa hoac AI loi thi tra null de dung cau tra loi SQL.
+     */
+    private String askAi(String message, String facts, List<Product> products) {
         if (!data.utils.GeminiChat.isEnabled()) {
             return null;
         }
-        return data.utils.GeminiChat.ask(message, shopContext());
+        StringBuilder ctx = new StringBuilder(shopContext());
+        ctx.append("\nDu lieu truy van that lien quan cau hoi nay (chi duoc dung cac du kien nay "
+                + "cho gia, ma giam gia, san pham va don hang, khong tu them du kien khac): ")
+           .append(facts);
+        if (products != null && !products.isEmpty()) {
+            ctx.append("\nSan pham se hien kem the ben duoi cau tra loi: ").append(listText(products)).append(".");
+        }
+        return data.utils.GeminiChat.ask(message, ctx.toString());
     }
 
     @Override
@@ -275,8 +286,7 @@ public class ChatServlet extends HttpServlet {
                     } else {
                         reply = "Đơn #" + order.getId() + " của bạn: trạng thái " + statusText(order.getStatus())
                                 + ", tổng tiền " + money(order.getTotal())
-                                + ", thanh toán " + order.getPayment_method() + " (" + ("PAID".equals(order.getPayment_status()) ? "đã thanh toán" : "chưa thanh toán")
-                                + "), đặt lúc " + order.getCreated_at() + ".";
+                                + ", đặt lúc " + order.getCreated_at() + ".";
                     }
                 } else {
                     List<Order> orders = Database.getOrderDao().findByUser(user.getId());
@@ -392,8 +402,7 @@ public class ChatServlet extends HttpServlet {
             else { terms = new String[]{"chanh dây", "dưa hấu", "xoài"}; intro = "Trời nóng ăn kem trái cây chua mát là đã nhất: "; }
             products = searchByTerms(terms, 4);
             if (products.isEmpty()) products = Database.getProductDao().findBestSellers(4);
-            String ai = askAi(message);
-            reply = ai != null ? ai : intro + listText(products) + ".";
+            reply = intro + listText(products) + ".";
         } else if (has(q, "di ung", "nguyen lieu", "thanh phan", "co sua khong", "chay")) {
             reply = "Mỗi sản phẩm trên web đều ghi rõ nguyên liệu ở trang chi tiết, bạn bấm vào món mình thích để xem trước khi đặt nhé. Nếu bạn dị ứng sữa, đậu phộng hay thành phần nào, cứ nhắn tên món hoặc gọi hotline 0901 000 001, shop kiểm tra giúp bạn cho chắc.";
         } else if (has(q, "bao quan", "de tu lanh", "de duoc bao lau", "han su dung", "chay nuoc")) {
@@ -450,13 +459,7 @@ public class ChatServlet extends HttpServlet {
             }
             boolean consult = has(q, "goi y", "tu van", "nen mua", "nen chon", "ngon", "an gi", "chon gi",
                     "thich", "muon an", "them", "vi nao", "loai nao", "kem gi", "the nao", "sao", "khong");
-            String aiReply = (consult || products.isEmpty()) ? askAi(message) : null;
-            if (aiReply != null) {
-                if (products.isEmpty() && consult) {
-                    products = Database.getProductDao().findBestSellers(4);
-                }
-                reply = aiReply;
-            } else if (!products.isEmpty()) {
+            if (!products.isEmpty()) {
                 StringBuilder sb = new StringBuilder();
                 sb.append(matchedFlavor != null ? "Shop có các món vị này, bạn xem thử: " : "Mình tìm thấy các sản phẩm này cho bạn: ");
                 for (int i = 0; i < products.size(); i++) {
@@ -474,6 +477,15 @@ public class ChatServlet extends HttpServlet {
             } else {
                 products = Database.getProductDao().findBestSellers(4);
                 reply = "Câu này mình chưa chắc ý bạn lắm, nhưng mình gợi ý trước mấy vị đang bán chạy nhất ở shop nhé. Bạn cũng có thể hỏi mình kiểu: kem rẻ nhất là gì, kem dưới 50 nghìn, có mã giảm giá không, đơn hàng của tôi tới đâu. Cần gấp bạn gọi hotline 0901 000 001 nhé.";
+            }
+        }
+
+        // AI tra loi tat ca cau hoi hop le, dua tren du kien that o tren;
+        // AI loi/khong khoa thi giu nguyen cau tra loi SQL lam du phong.
+        if (!q.isEmpty()) {
+            String aiReply = askAi(message, reply, products);
+            if (aiReply != null) {
+                reply = aiReply;
             }
         }
 

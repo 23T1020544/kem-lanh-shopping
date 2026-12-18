@@ -55,7 +55,10 @@ public class GeminiChat {
                 + "chao hoi, tu van chon kem theo so thich va dip dung, gia ca, giao hang, "
                 + "doi tra, bao quan, diem tich luy, tai khoan. Chi dua vao du lieu shop "
                 + "duoc cung cap ben duoi, tuyet doi khong bia gia, ma giam gia hay san pham "
-                + "khong co trong du lieu, khong hua dieu shop khong co. Thanh toan chuyen "
+                + "khong co trong du lieu, khong hua dieu shop khong co. Phan du lieu truy van "
+                + "that lien quan cau hoi la nguon dung duy nhat cho gia, ma giam gia, san pham "
+                + "va trang thai don hang; neu du lieu noi khach can dang nhap hoac khong thay "
+                + "don, hay noi dung nhu vay, khong tu doan trang thai don. Thanh toan chuyen "
                 + "khoan va MoMo tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
                 + "that. Neu khach hoi ngoai pham vi shop, tra loi ngan gon roi kheo leo "
                 + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach.";
