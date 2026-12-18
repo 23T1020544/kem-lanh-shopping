@@ -15,6 +15,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import model.Category;
 import model.Coupon;
 import model.Order;
 import model.Product;
@@ -27,6 +28,8 @@ import model.User;
  * - Ma giam gia dang con hieu luc (bang coupons)
  * - Trang thai don hang cua chinh khach dang dang nhap (bang orders)
  * - Cac cau hoi co dinh: phi ship, thanh toan, gio mo cua, dia chi
+ * Cau hoi tu van tu nhien duoc bo sung bang AI Gemini neu co bien moi truong
+ * GEMINI_API_KEY; khong co khoa hoac AI loi thi van tra loi bang SQL nhu cu.
  * Tra ve JSON {reply, products:[...]} de chat.js hien kem the san pham.
  */
 @WebServlet(name = "ChatServlet", urlPatterns = {"/chat"})
@@ -137,12 +140,67 @@ public class ChatServlet extends HttpServlet {
         return out;
     }
 
+
+    /** Ngu canh du lieu that gui kem cho AI, khong chua thong tin ca nhan cua khach. */
+    private String shopContext() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Kem Lanh Shop, 77 Nguyen Hue, TP. Hue. Hotline 0901 000 001, email hotro@kemlanh.vn. ");
+        sb.append("Mo cua 8h00-22h00 hang ngay. Phi giao hang ").append(money(data.utils.Constants.SHIPPING_FEE))
+          .append(", mien phi don tu ").append(money(data.utils.Constants.FREE_SHIPPING_THRESHOLD)).append(". ");
+        sb.append("Thanh toan COD, chuyen khoan VietQR va MoMo (gia lap). ");
+        sb.append("Don hoan thanh duoc tich 1 diem moi 10.000d, dung diem tru toi da 50% tien hang.\n");
+        try {
+            sb.append("Danh muc: ");
+            boolean first = true;
+            for (Category c : Database.getCategoryDao().findAll()) {
+                if (!first) sb.append(", ");
+                sb.append(c.getName());
+                first = false;
+            }
+            sb.append(".\nKem ban chay: ");
+            first = true;
+            for (Product p : Database.getProductDao().findBestSellers(8)) {
+                if (!first) sb.append(" | ");
+                sb.append(p.getName()).append(" - ").append(money(p.getPrice()));
+                first = false;
+            }
+            sb.append(".\n");
+            String today = java.time.LocalDate.now().toString();
+            sb.append("Ma giam gia dang chay: ");
+            first = true;
+            for (Coupon c : Database.getCouponDao().findAll()) {
+                if (c.isStatus() && (c.getExpiry_date() == null || c.getExpiry_date().compareTo(today) >= 0)) {
+                    if (!first) sb.append(" | ");
+                    sb.append(c.getCode()).append(" giam ").append(c.getPercent())
+                      .append("% don tu ").append(money(c.getMin_subtotal()));
+                    first = false;
+                }
+            }
+            if (first) sb.append("khong co");
+            sb.append(".");
+        } catch (Exception e) {
+            // Thieu ngu canh van de AI tra loi phan thong tin shop co dinh.
+        }
+        return sb.toString();
+    }
+
+    /** Thu hoi AI Gemini; khong co khoa hoac AI loi thi tra null de dung SQL. */
+    private String askAi(String message) {
+        if (!data.utils.GeminiChat.isEnabled()) {
+            return null;
+        }
+        return data.utils.GeminiChat.ask(message, shopContext());
+    }
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
         String message = request.getParameter("message");
+        if (message != null && message.length() > 500) {
+            message = message.substring(0, 500);
+        }
         String q = noAccent(message == null ? "" : message.trim());
         User user = (User) request.getSession().getAttribute("user");
         String reply;
@@ -260,7 +318,15 @@ public class ChatServlet extends HttpServlet {
                     }
                 }
             }
-            if (!products.isEmpty()) {
+            boolean consult = q.contains("goi y") || q.contains("tu van") || q.contains("nen mua")
+                    || q.contains("nen chon") || q.contains("ngon") || q.contains("an gi") || q.contains("chon gi");
+            String aiReply = (consult || products.isEmpty()) ? askAi(message) : null;
+            if (aiReply != null) {
+                if (products.isEmpty() && consult) {
+                    products = Database.getProductDao().findBestSellers(4);
+                }
+                reply = aiReply;
+            } else if (!products.isEmpty()) {
                 StringBuilder sb = new StringBuilder();
                 sb.append(matchedFlavor != null ? "Shop có các món vị này, bạn xem thử: " : "Mình tìm thấy các sản phẩm này cho bạn: ");
                 for (int i = 0; i < products.size(); i++) {
@@ -272,7 +338,7 @@ public class ChatServlet extends HttpServlet {
                 }
                 sb.append(". Bấm vào sản phẩm để xem chi tiết và đặt hàng nhé.");
                 reply = sb.toString();
-            } else if (q.contains("goi y") || q.contains("tu van") || q.contains("nen mua") || q.contains("ngon")) {
+            } else if (consult) {
                 products = Database.getProductDao().findBestSellers(4);
                 reply = "Để mình gợi ý mấy vị đang được khách mua nhiều nhất nhé:";
             } else {

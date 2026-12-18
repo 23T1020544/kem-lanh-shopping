@@ -1,0 +1,167 @@
+package data.utils;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+
+/**
+ * Goi Google Gemini phia server de chatbox tra loi tu nhien hon.
+ *
+ * Khoa truy cap chi doc tu bien moi truong GEMINI_API_KEY, khong ghi vao
+ * code hay gui xuong trinh duyet. Khong co khoa, loi mang, het quota hay
+ * timeout thi tra ve null de ChatServlet tu quay ve tra loi bang SQL.
+ */
+public class GeminiChat {
+
+    private static final String MODEL = "gemini-2.0-flash";
+    private static final String ENDPOINT =
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            + MODEL + ":generateContent";
+    private static final int MAX_MESSAGE_LENGTH = 500;
+
+    private static final HttpClient CLIENT = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
+
+    private GeminiChat() {
+    }
+
+    public static boolean isEnabled() {
+        String key = System.getenv("GEMINI_API_KEY");
+        return key != null && !key.trim().isEmpty();
+    }
+
+    /**
+     * Hoi Gemini mot cau, kem ngu canh du lieu that cua shop.
+     * Tra ve cau tra loi, hoac null neu khong dung duoc AI.
+     */
+    public static String ask(String userMessage, String shopContext) {
+        String key = System.getenv("GEMINI_API_KEY");
+        if (key == null || key.trim().isEmpty() || userMessage == null) {
+            return null;
+        }
+        String message = userMessage.trim();
+        if (message.isEmpty()) {
+            return null;
+        }
+        if (message.length() > MAX_MESSAGE_LENGTH) {
+            message = message.substring(0, MAX_MESSAGE_LENGTH);
+        }
+        String system = "Ban la tro ly cua Kem Lanh Shop. Tra loi bang tieng Viet than thien, "
+                + "ngan gon toi da 4 cau. Chi dua vao du lieu shop duoc cung cap ben duoi, "
+                + "tuyet doi khong bia gia, ma giam gia hay san pham khong co trong du lieu. "
+                + "Thanh toan chuyen khoan va MoMo tren web la gia lap phuc vu hoc tap, "
+                + "khong hua thanh toan that. Neu khach hoi ngoai pham vi shop, "
+                + "nhe nhang huong khach xem san pham tren web hoac goi hotline cua shop. "
+                + "Khong hoi thong tin ca nhan cua khach.";
+        String body = "{"
+                + "\"systemInstruction\":{\"parts\":[{\"text\":\"" + escapeJson(system) + "\"}]},"
+                + "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""
+                + escapeJson("Du lieu shop:\n" + shopContext + "\n\nCau hoi cua khach: " + message)
+                + "\"}]}],"
+                + "\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":300}"
+                + "}";
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(ENDPOINT))
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", key.trim())
+                    .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                    .build();
+            HttpResponse<String> response = CLIENT.send(request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            if (response.statusCode() != 200) {
+                return null;
+            }
+            String text = extractText(response.body());
+            if (text == null) {
+                return null;
+            }
+            text = text.trim();
+            return text.isEmpty() ? null : text;
+        } catch (Exception e) {
+            // Mat mang, timeout, het quota... deu de ChatServlet fallback SQL.
+            return null;
+        }
+    }
+
+    static String escapeJson(String s) {
+        if (s == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    /** Lay truong text dau tien trong JSON phan hoi cua Gemini. */
+    static String extractText(String json) {
+        if (json == null) {
+            return null;
+        }
+        int idx = json.indexOf("\"text\"");
+        if (idx < 0) {
+            return null;
+        }
+        int colon = json.indexOf(':', idx);
+        if (colon < 0) {
+            return null;
+        }
+        int start = json.indexOf('"', colon);
+        if (start < 0) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = start + 1; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (c == '"') {
+                return sb.toString();
+            }
+            if (c == '\\' && i + 1 < json.length()) {
+                char e = json.charAt(++i);
+                switch (e) {
+                    case 'n': sb.append('\n'); break;
+                    case 'r': sb.append('\r'); break;
+                    case 't': sb.append('\t'); break;
+                    case 'b': sb.append('\b'); break;
+                    case 'f': sb.append('\f'); break;
+                    case 'u':
+                        if (i + 4 < json.length()) {
+                            try {
+                                sb.append((char) Integer.parseInt(json.substring(i + 1, i + 5), 16));
+                                i += 4;
+                            } catch (NumberFormatException ex) {
+                                sb.append('u');
+                            }
+                        } else {
+                            sb.append('u');
+                        }
+                        break;
+                    default: sb.append(e); break;
+                }
+            } else {
+                sb.append(c);
+            }
+        }
+        return null;
+    }
+}

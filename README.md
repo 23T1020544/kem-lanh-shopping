@@ -116,3 +116,9 @@ kem_lanh_shopping/
   không dùng cho hệ thống thật).
 - Ảnh sản phẩm là ảnh thật tải từ Unsplash (nguồn ảnh miễn phí), lưu trong
   `web/assets/images/` nên chạy offline vẫn hiển thị.
+
+## Bật AI Gemini cho chatbox (tùy chọn)
+
+Đặt biến môi trường `GEMINI_API_KEY` (khóa Gemini miễn phí từ Google AI
+Studio) trong Render > Environment để chatbox dùng AI. Không đặt khóa thì
+chatbox vẫn trả lời bằng dữ liệu database. Không commit khóa vào repo.
