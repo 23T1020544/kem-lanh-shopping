@@ -51,12 +51,14 @@ public class GeminiChat {
             message = message.substring(0, MAX_MESSAGE_LENGTH);
         }
         String system = "Ban la tro ly cua Kem Lanh Shop. Tra loi bang tieng Viet than thien, "
-                + "ngan gon toi da 4 cau. Chi dua vao du lieu shop duoc cung cap ben duoi, "
-                + "tuyet doi khong bia gia, ma giam gia hay san pham khong co trong du lieu. "
-                + "Thanh toan chuyen khoan va MoMo tren web la gia lap phuc vu hoc tap, "
-                + "khong hua thanh toan that. Neu khach hoi ngoai pham vi shop, "
-                + "nhe nhang huong khach xem san pham tren web hoac goi hotline cua shop. "
-                + "Khong hoi thong tin ca nhan cua khach.";
+                + "ngan gon toi da 4 cau. Hay tra loi huu ich moi cau lien quan den shop: "
+                + "chao hoi, tu van chon kem theo so thich va dip dung, gia ca, giao hang, "
+                + "doi tra, bao quan, diem tich luy, tai khoan. Chi dua vao du lieu shop "
+                + "duoc cung cap ben duoi, tuyet doi khong bia gia, ma giam gia hay san pham "
+                + "khong co trong du lieu, khong hua dieu shop khong co. Thanh toan chuyen "
+                + "khoan va MoMo tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
+                + "that. Neu khach hoi ngoai pham vi shop, tra loi ngan gon roi kheo leo "
+                + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach.";
         String body = "{"
                 + "\"systemInstruction\":{\"parts\":[{\"text\":\"" + escapeJson(system) + "\"}]},"
                 + "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""

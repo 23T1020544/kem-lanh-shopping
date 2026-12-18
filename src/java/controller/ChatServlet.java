@@ -141,6 +141,50 @@ public class ChatServlet extends HttpServlet {
     }
 
 
+
+    private boolean has(String q, String... keys) {
+        for (String k : keys) if (q.contains(k)) return true;
+        return false;
+    }
+
+    /** San pham dang ban, sap xep theo gia tang dan. */
+    private List<Product> activeByPrice() {
+        List<Product> all = new ArrayList<>();
+        for (Product p : Database.getProductDao().findAll()) {
+            if (p.isStatus()) all.add(p);
+        }
+        all.sort((a, b) -> Double.compare(a.getPrice(), b.getPrice()));
+        return all;
+    }
+
+    private String listText(List<Product> ps) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < ps.size(); i++) {
+            if (i > 0) sb.append(" | ");
+            sb.append(ps.get(i).getName()).append(" - ").append(money(ps.get(i).getPrice()));
+        }
+        return sb.toString();
+    }
+
+    /** Doc so tien trong cau hoi: "duoi 50 nghin", "50k", "100.000", "1 trieu". */
+    private double parseBudget(String q) {
+        Matcher m = Pattern.compile("(\\d[\\d.]*)(\\s*(nghin|ngan|k|trieu|tr))?").matcher(q);
+        while (m.find()) {
+            try {
+                double v = Double.parseDouble(m.group(1).replace(".", ""));
+                String unit = m.group(3);
+                if (unit != null) {
+                    if (unit.startsWith("tr")) v *= 1000000;
+                    else v *= 1000;
+                } else if (v < 1000) {
+                    continue;
+                }
+                if (v >= 10000) return v;
+            } catch (NumberFormatException ignored) { }
+        }
+        return 0;
+    }
+
     /** Ngu canh du lieu that gui kem cho AI, khong chua thong tin ca nhan cua khach. */
     private String shopContext() {
         StringBuilder sb = new StringBuilder();
@@ -148,7 +192,9 @@ public class ChatServlet extends HttpServlet {
         sb.append("Mo cua 8h00-22h00 hang ngay. Phi giao hang ").append(money(data.utils.Constants.SHIPPING_FEE))
           .append(", mien phi don tu ").append(money(data.utils.Constants.FREE_SHIPPING_THRESHOLD)).append(". ");
         sb.append("Thanh toan COD, chuyen khoan VietQR va MoMo (gia lap). ");
-        sb.append("Don hoan thanh duoc tich 1 diem moi 10.000d, dung diem tru toi da 50% tien hang.\n");
+        sb.append("Don hoan thanh duoc tich 1 diem moi 10.000d, 1 diem = 1.000d, dung diem tru toi da 50% tien hang sau giam gia, huy don duoc hoan diem. ");
+        sb.append("Kem giao trong hop giu lanh, bao quan ngan da -18 do C. Kem chay, giao sai mon hoac hong thi bao shop trong 24 gio de duoc doi/hoan. ");
+        sb.append("Khach dang ky tai khoan tren web de dat hang, xem don, tich diem; quen mat khau dung muc Quen mat khau bang email va so dien thoai da dang ky.\n");
         try {
             sb.append("Danh muc: ");
             boolean first = true;
@@ -157,7 +203,14 @@ public class ChatServlet extends HttpServlet {
                 sb.append(c.getName());
                 first = false;
             }
-            sb.append(".\nKem ban chay: ");
+            List<Product> byPrice = activeByPrice();
+            if (!byPrice.isEmpty()) {
+                sb.append(".\nShop co ").append(byPrice.size()).append(" san pham dang ban, gia tu ")
+                  .append(money(byPrice.get(0).getPrice())).append(" (").append(byPrice.get(0).getName())
+                  .append(") den ").append(money(byPrice.get(byPrice.size() - 1).getPrice()))
+                  .append(" (").append(byPrice.get(byPrice.size() - 1).getName()).append(").");
+            }
+            sb.append("\nKem ban chay: ");
             first = true;
             for (Product p : Database.getProductDao().findBestSellers(8)) {
                 if (!first) sb.append(" | ");
@@ -282,10 +335,87 @@ public class ChatServlet extends HttpServlet {
             reply = "Shop ở 77 Nguyễn Huệ, TP. Huế. Hotline 0901 000 001, email hotro@kemlanh.vn bạn nhé.";
         } else if (q.contains("hotline") || q.contains("lien he") || q.contains("so dien thoai")) {
             reply = "Bạn gọi hotline 0901 000 001 (8h00 - 22h00) hoặc gửi email hotro@kemlanh.vn, shop hỗ trợ ngay. Bạn cũng có thể để lại lời nhắn ở trang Liên hệ.";
-        } else if (q.contains("cam on")) {
+        } else if (has(q, "cam on", "thank", "thanks")) {
             reply = "Không có chi! Cần gì thêm bạn cứ nhắn mình nhé. Chúc bạn chọn được vị kem ưng ý!";
-        } else if (q.equals("chao") || q.startsWith("xin chao") || q.startsWith("hello") || q.equals("hi") || q.startsWith("chao shop")) {
-            reply = "Chào bạn! Mình là trợ lý của Kem Lạnh Shop, mình tra được giá kem, kem bán chạy, mã giảm giá và trạng thái đơn hàng cho bạn. Bạn cần gì cứ nhắn nhé.";
+        } else if (has(q, "tam biet", "bye", "hen gap lai")) {
+            reply = "Tạm biệt bạn nhé! Khi nào thèm kem cứ ghé Kem Lạnh Shop, mình luôn ở đây hỗ trợ bạn.";
+        } else if (q.length() <= 30 && has(q, "chao", "hello", "hi", "alo", "hey", "shop oi", "ban oi")) {
+            reply = "Chào bạn! Mình là trợ lý của Kem Lạnh Shop. Mình giúp bạn tra giá kem, gợi ý vị ngon theo sở thích, xem mã giảm giá và trạng thái đơn hàng. Hôm nay bạn muốn ăn kem vị gì?";
+        } else if (has(q, "re nhat", "gia thap nhat", "it tien nhat", "re hay mac", "re hay dat", "gia ca", "khoang gia", "gia tu bao nhieu", "dat nhat", "mac nhat", "gia cao nhat", "sang nhat")) {
+            // ===== Gia re nhat / dat nhat / khoang gia (du lieu that) =====
+            List<Product> byPrice = activeByPrice();
+            if (byPrice.isEmpty()) {
+                reply = "Hiện shop chưa có sản phẩm nào đang bán bạn nhé.";
+            } else if (has(q, "dat nhat", "mac nhat", "gia cao nhat", "sang nhat")) {
+                products = new ArrayList<>(byPrice.subList(Math.max(0, byPrice.size() - 4), byPrice.size()));
+                java.util.Collections.reverse(products);
+                reply = "Món cao cấp nhất của shop là " + byPrice.get(byPrice.size() - 1).getName() + " giá "
+                        + money(byPrice.get(byPrice.size() - 1).getPrice()) + ". Mấy món giá cao khác: " + listText(products) + ".";
+            } else if (has(q, "re nhat", "gia thap nhat", "it tien nhat")) {
+                products = new ArrayList<>(byPrice.subList(0, Math.min(4, byPrice.size())));
+                reply = "Rẻ nhất shop là " + byPrice.get(0).getName() + " chỉ " + money(byPrice.get(0).getPrice())
+                        + ". Mấy món giá mềm khác: " + listText(products) + ".";
+            } else {
+                products = new ArrayList<>(byPrice.subList(0, Math.min(4, byPrice.size())));
+                reply = "Giá kem ở shop từ " + money(byPrice.get(0).getPrice()) + " (" + byPrice.get(0).getName()
+                        + ") tới " + money(byPrice.get(byPrice.size() - 1).getPrice()) + " ("
+                        + byPrice.get(byPrice.size() - 1).getName() + "), tùy loại que, ốc quế, ly, hộp hay combo. "
+                        + "Mấy món giá dễ chịu nhất: " + listText(products) + ". Bạn cho mình biết tầm giá mong muốn, mình lọc đúng món cho bạn.";
+            }
+        } else if (has(q, "duoi", "tam gia", "khoang", "khong qua", "toi da") && parseBudget(q) > 0) {
+            // ===== Kem theo tam gia (du lieu that) =====
+            double budget = parseBudget(q);
+            List<Product> fit = new ArrayList<>();
+            for (Product p : activeByPrice()) {
+                if (p.getPrice() <= budget) fit.add(p);
+            }
+            if (fit.isEmpty()) {
+                List<Product> byPrice = activeByPrice();
+                products = byPrice.isEmpty() ? fit : new ArrayList<>(byPrice.subList(0, Math.min(4, byPrice.size())));
+                reply = "Tầm " + money(budget) + " shop chưa có món nào, món rẻ nhất là "
+                        + (byPrice.isEmpty() ? "" : byPrice.get(0).getName() + " " + money(byPrice.get(0).getPrice()))
+                        + ". Bạn xem thử mấy món giá mềm nhất này nhé:";
+            } else {
+                products = new ArrayList<>(fit.subList(0, Math.min(4, fit.size())));
+                reply = "Với tầm " + money(budget) + " shop có " + fit.size() + " món, ví dụ: " + listText(products)
+                        + ". Bấm vào sản phẩm để xem chi tiết nhé.";
+            }
+        } else if (has(q, "sinh nhat", "tre em", "cho be", "nguoi lon tuoi", "an kieng", "it ngot", "giam can", "troi nong", "tiec", "dong nguoi", "lien hoan", "tang")) {
+            // ===== Goi y theo dip (du lieu that + AI dien giai neu co) =====
+            String[] terms;
+            String intro;
+            if (has(q, "sinh nhat", "tang")) { terms = new String[]{"combo", "hộp"}; intro = "Sinh nhật thì combo hoặc kem hộp là hợp nhất, nhiều vị để mọi người cùng chọn: "; }
+            else if (has(q, "tre em", "cho be")) { terms = new String[]{"cầu vồng", "cốm màu", "ốc quế"}; intro = "Cho bé thì mấy vị màu sắc, dễ ăn này được các bé thích lắm: "; }
+            else if (has(q, "nguoi lon tuoi")) { terms = new String[]{"đậu xanh", "mè đen", "sầu riêng"}; intro = "Người lớn tuổi thường thích vị truyền thống, béo thơm vừa phải: "; }
+            else if (has(q, "an kieng", "it ngot", "giam can")) { terms = new String[]{"yogurt", "trà xanh", "chanh dây"}; intro = "Muốn ít ngọt, nhẹ bụng thì bạn thử nhóm yogurt và trái cây chua thanh: "; }
+            else if (has(q, "tiec", "dong nguoi", "lien hoan")) { terms = new String[]{"combo"}; intro = "Đông người thì combo là tiết kiệm và đủ vị nhất: "; }
+            else { terms = new String[]{"chanh dây", "dưa hấu", "xoài"}; intro = "Trời nóng ăn kem trái cây chua mát là đã nhất: "; }
+            products = searchByTerms(terms, 4);
+            if (products.isEmpty()) products = Database.getProductDao().findBestSellers(4);
+            String ai = askAi(message);
+            reply = ai != null ? ai : intro + listText(products) + ".";
+        } else if (has(q, "di ung", "nguyen lieu", "thanh phan", "co sua khong", "chay")) {
+            reply = "Mỗi sản phẩm trên web đều ghi rõ nguyên liệu ở trang chi tiết, bạn bấm vào món mình thích để xem trước khi đặt nhé. Nếu bạn dị ứng sữa, đậu phộng hay thành phần nào, cứ nhắn tên món hoặc gọi hotline 0901 000 001, shop kiểm tra giúp bạn cho chắc.";
+        } else if (has(q, "bao quan", "de tu lanh", "de duoc bao lau", "han su dung", "chay nuoc")) {
+            reply = "Kem bạn bảo quản trong ngăn đá ở khoảng -18 độ C, tránh mở tủ nhiều lần. Khi giao, shop đóng hộp giữ lạnh nên kem tới tay vẫn nguyên lạnh; nhận xong bạn cho vào ngăn đá ngay nhé.";
+        } else if (has(q, "doi tra", "kem chay", "sai mon", "giao sai", "hong", "vo", "khieu nai", "hoan tien")) {
+            reply = "Nếu kem bị chảy, giao sai món hoặc hư hỏng, bạn báo shop trong vòng 24 giờ kèm ảnh chụp, shop đổi món mới hoặc hoàn tiền cho bạn. Bạn nhắn ở trang Liên hệ, gọi hotline 0901 000 001 hoặc để lại góp ý trong tài khoản nhé.";
+        } else if (has(q, "bao lau", "may ngay", "khi nao giao", "giao nhanh", "khu vuc", "giao toi", "co giao")) {
+            reply = "Shop giao trong khu vực TP. Huế và vùng lân cận, kem đóng hộp giữ lạnh. Thời gian giao tùy khoảng cách và giờ bạn đặt trong khung 8h00 - 22h00; đặt xong shop xác nhận đơn rồi giao ngay lượt gần nhất. Phí giao " + money(data.utils.Constants.SHIPPING_FEE) + ", miễn phí đơn từ " + money(data.utils.Constants.FREE_SHIPPING_THRESHOLD) + " bạn nhé.";
+        } else if (has(q, "diem tich luy", "tich diem", "dung diem", "diem thuong", "thanh vien")) {
+            reply = "Đơn hoàn thành bạn được tích 1 điểm cho mỗi 10.000đ. Khi thanh toán, 1 điểm trừ được 1.000đ, tối đa 50% tiền hàng sau giảm giá; hủy đơn thì điểm được hoàn lại. Bạn xem số điểm và lịch sử điểm trong mục Tài khoản nhé.";
+        } else if (has(q, "dang ky", "tao tai khoan", "dang nhap", "quen mat khau", "doi mat khau")) {
+            reply = "Bạn bấm Đăng ký ở góc trên để tạo tài khoản bằng email, xong đăng nhập là đặt hàng, xem đơn và tích điểm được. Quên mật khẩu thì bấm Quên mật khẩu ở trang đăng nhập, nhập đúng email và số điện thoại đã đăng ký để đặt lại mật khẩu mới nhé.";
+        } else if (has(q, "co bao nhieu loai", "bao nhieu san pham", "co nhung loai", "danh muc", "co vi gi", "menu")) {
+            StringBuilder sb = new StringBuilder("Shop có các danh mục: ");
+            boolean first = true;
+            for (Category c : Database.getCategoryDao().findAll()) {
+                if (!first) sb.append(", ");
+                sb.append(c.getName());
+                first = false;
+            }
+            products = Database.getProductDao().findBestSellers(4);
+            reply = sb.append(". Đây là mấy vị bán chạy nhất để bạn bắt đầu: ").append(listText(products)).append(".").toString();
         } else {
             // ===== Tim san pham theo vi / tu khoa (bang products) =====
             String matchedFlavor = null;
@@ -318,8 +448,8 @@ public class ChatServlet extends HttpServlet {
                     }
                 }
             }
-            boolean consult = q.contains("goi y") || q.contains("tu van") || q.contains("nen mua")
-                    || q.contains("nen chon") || q.contains("ngon") || q.contains("an gi") || q.contains("chon gi");
+            boolean consult = has(q, "goi y", "tu van", "nen mua", "nen chon", "ngon", "an gi", "chon gi",
+                    "thich", "muon an", "them", "vi nao", "loai nao", "kem gi", "the nao", "sao", "khong");
             String aiReply = (consult || products.isEmpty()) ? askAi(message) : null;
             if (aiReply != null) {
                 if (products.isEmpty() && consult) {
@@ -342,7 +472,8 @@ public class ChatServlet extends HttpServlet {
                 products = Database.getProductDao().findBestSellers(4);
                 reply = "Để mình gợi ý mấy vị đang được khách mua nhiều nhất nhé:";
             } else {
-                reply = "Câu này mình chưa tra được. Bạn thử hỏi mình kiểu: kem sầu riêng giá bao nhiêu, kem nào bán chạy nhất, có mã giảm giá không, đơn hàng của tôi tới đâu... Hoặc gọi hotline 0901 000 001, shop hỗ trợ ngay.";
+                products = Database.getProductDao().findBestSellers(4);
+                reply = "Câu này mình chưa chắc ý bạn lắm, nhưng mình gợi ý trước mấy vị đang bán chạy nhất ở shop nhé. Bạn cũng có thể hỏi mình kiểu: kem rẻ nhất là gì, kem dưới 50 nghìn, có mã giảm giá không, đơn hàng của tôi tới đâu. Cần gấp bạn gọi hotline 0901 000 001 nhé.";
             }
         }
 
