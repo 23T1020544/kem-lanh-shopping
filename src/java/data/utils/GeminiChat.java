@@ -16,7 +16,7 @@ import java.time.Duration;
  */
 public class GeminiChat {
 
-    private static final String MODEL = "gemini-2.0-flash";
+    private static final String MODEL = "gemini-3.6-flash";
     private static final String ENDPOINT =
             "https://generativelanguage.googleapis.com/v1beta/models/"
             + MODEL + ":generateContent";
@@ -62,7 +62,7 @@ public class GeminiChat {
                 + "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""
                 + escapeJson("Du lieu shop:\n" + shopContext + "\n\nCau hoi cua khach: " + message)
                 + "\"}]}],"
-                + "\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":300}"
+                + "\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":800}"
                 + "}";
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -75,6 +75,18 @@ public class GeminiChat {
             HttpResponse<String> response = CLIENT.send(request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() != 200) {
+                // Chi ghi ma trang thai va thong diep loi rut gon de tra cuu
+                // tren log server, tuyet doi khong ghi khoa API.
+                String err = extractText(response.body());
+                if (err == null) {
+                    err = response.body() == null ? "" : response.body();
+                }
+                err = err.replaceAll("\\s+", " ").trim();
+                if (err.length() > 200) {
+                    err = err.substring(0, 200);
+                }
+                System.err.println("[GeminiChat] HTTP " + response.statusCode()
+                        + " model=" + MODEL + " error=" + err);
                 return null;
             }
             String text = extractText(response.body());
@@ -85,6 +97,8 @@ public class GeminiChat {
             return text.isEmpty() ? null : text;
         } catch (Exception e) {
             // Mat mang, timeout, het quota... deu de ChatServlet fallback SQL.
+            System.err.println("[GeminiChat] " + e.getClass().getSimpleName()
+                    + ": " + String.valueOf(e.getMessage()));
             return null;
         }
     }
