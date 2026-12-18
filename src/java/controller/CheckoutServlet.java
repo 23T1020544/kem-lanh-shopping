@@ -147,7 +147,11 @@ public class CheckoutServlet extends HttpServlet {
         order.setCoupon_code(discount > 0 && coupon != null ? coupon.getCode() : null);
         int id_order = Database.getOrderDao().insert(order, cart);
         if (id_order < 0) {
-            request.setAttribute("error_checkout", "Đặt hàng thất bại: một sản phẩm trong giỏ đã hết hàng hoặc không đủ số lượng tồn kho. Vui lòng kiểm tra lại giỏ hàng!");
+            String errMsg = id_order == -2 ? "Đặt hàng thất bại: mã giảm giá đã hết lượt sử dụng. Vui lòng huỷ mã và thử lại!"
+                    : id_order == -3 ? "Đặt hàng thất bại: điểm tích lũy của bạn không đủ. Vui lòng giảm số điểm sử dụng!"
+                    : id_order == -4 ? "Đặt hàng thất bại do lỗi hệ thống. Nếu bạn là quản trị viên, hãy kiểm tra đã chạy file cập nhật database mới nhất chưa!"
+                    : "Đặt hàng thất bại: một sản phẩm trong giỏ đã hết hàng hoặc không đủ số lượng tồn kho. Vui lòng kiểm tra lại giỏ hàng!";
+            request.setAttribute("error_checkout", errMsg);
             setTotals(request, session, cart);
             request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
             request.setAttribute("cart", cart);

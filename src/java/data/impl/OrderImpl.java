@@ -67,7 +67,7 @@ public class OrderImpl implements OrderDao {
                     stStock.setInt(2, item.getProduct().getId());
                     stStock.setInt(3, item.getQuantity());
                     if (stStock.executeUpdate() == 0) {
-                        throw new SQLException("San pham " + item.getProduct().getName() + " khong du ton kho");
+                        throw new SQLException("STOCK:San pham " + item.getProduct().getName() + " khong du ton kho");
                     }
                     stDetail.setInt(1, id_order);
                     stDetail.setInt(2, item.getProduct().getId());
@@ -81,7 +81,7 @@ public class OrderImpl implements OrderDao {
                         "update coupons set used_count = used_count + 1 where code=? and (usage_limit <= 0 or used_count < usage_limit)");
                     stCoupon.setString(1, order.getCoupon_code());
                     if (stCoupon.executeUpdate() == 0) {
-                        throw new SQLException("Ma giam gia " + order.getCoupon_code() + " da het luot su dung");
+                        throw new SQLException("COUPON:Ma giam gia " + order.getCoupon_code() + " da het luot su dung");
                     }
                 }
                 if (order.getPoints_used() > 0) {
@@ -91,7 +91,7 @@ public class OrderImpl implements OrderDao {
                     stPoint.setInt(2, order.getId_user());
                     stPoint.setInt(3, order.getPoints_used());
                     if (stPoint.executeUpdate() == 0) {
-                        throw new SQLException("Khach khong du diem tich luy");
+                        throw new SQLException("POINTS:Khach khong du diem tich luy");
                     }
                     PreparedStatement stTx = con.prepareStatement(
                         "insert into point_transactions(id_user, id_order, points, type, note) values(?,?,?,?,?)");
@@ -105,7 +105,12 @@ public class OrderImpl implements OrderDao {
                 con.commit();
             } catch (SQLException ex) {
                 try { con.rollback(); } catch (SQLException e) { }
-                id_order = -1;
+                // Phan biet nguyen nhan de bao dung loi cho khach:
+                // -1 het hang, -2 het luot ma giam gia, -3 khong du diem, -4 loi database
+                String m = ex.getMessage() == null ? "" : ex.getMessage();
+                id_order = m.startsWith("STOCK:") ? -1
+                        : m.startsWith("COUPON:") ? -2
+                        : m.startsWith("POINTS:") ? -3 : -4;
                 System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             } finally {
                 con.setAutoCommit(true);
