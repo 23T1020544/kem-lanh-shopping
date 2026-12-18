@@ -17,7 +17,7 @@ import model.User;
  * Chua dang nhap hoac khong phai admin thi chuyen ve trang dang nhap.
  * Nho co filter nay, cac servlet admin khong can lap lai doan kiem tra.
  */
-@WebFilter(filterName = "AdminFilter", urlPatterns = {"/admin", "/admin/products", "/admin/orders", "/admin/coupons", "/admin/users", "/admin/categories", "/admin/contacts", "/admin/export-report"})
+@WebFilter(filterName = "AdminFilter", urlPatterns = {"/admin", "/admin/products", "/admin/orders", "/admin/coupons", "/admin/users", "/admin/categories", "/admin/contacts", "/admin/export-report", "/admin/profile"})
 public class AdminFilter implements Filter {
 
     @Override

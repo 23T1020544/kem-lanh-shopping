@@ -16,7 +16,7 @@ import model.User;
  * Neu session dang la admin ma truy cap trang ban hang (trang chu, chi tiet
  * san pham, gio hang, thanh toan, yeu thich, don hang cua khach...) thi
  * chuyen huong ve trang quan tri. Admin van vao duoc toan bo /admin*,
- * ho so (doi mat khau), thong bao, dang xuat va tai nguyen tinh /assets/*.
+ * ho so quan tri (/admin/profile), thong bao, dang xuat va tai nguyen tinh /assets/*.
  * Khach chua dang nhap va khach thuong khong bi anh huong.
  */
 @WebFilter(filterName = "AdminStorefrontFilter", urlPatterns = {
@@ -24,7 +24,7 @@ import model.User;
     "/bank-transfer", "/momo", "/checkout-success", "/wishlist", "/orders",
     "/apply-coupon", "/review", "/service-review", "/invoice", "/qr-code",
     "/search-suggest", "/chat", "/about", "/contact", "/policy", "/faq",
-    "/login", "/register", "/forgot-password"
+    "/login", "/register", "/forgot-password", "/profile"
 })
 public class AdminStorefrontFilter implements Filter {
 
@@ -35,7 +35,13 @@ public class AdminStorefrontFilter implements Filter {
         HttpServletResponse res = (HttpServletResponse) response;
         User user = (User) req.getSession().getAttribute("user");
         if (user != null && "admin".equals(user.getRole())) {
-            res.sendRedirect(req.getContextPath() + "/admin");
+            // Ho so cua admin nam rieng trong khu quan tri, khong dung chung
+            // trang tai khoan cua khach.
+            if ("/profile".equals(req.getServletPath())) {
+                res.sendRedirect(req.getContextPath() + "/admin/profile");
+            } else {
+                res.sendRedirect(req.getContextPath() + "/admin");
+            }
             return;
         }
         chain.doFilter(request, response);
