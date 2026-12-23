@@ -70,12 +70,11 @@
           <div class="chat-header">Kem Lạnh Shop — hỗ trợ trực tuyến</div>
           <div id="chatMessages" class="chat-messages"></div>
           <div class="chat-quick">
-            <button type="button" data-q="Phí ship bao nhiêu?">Phí ship</button>
-            <button type="button" data-q="Shop thanh toán thế nào?">Thanh toán</button>
-            <button type="button" data-q="Kem nào bán chạy nhất?">Kem bán chạy</button>
+            <button type="button" data-q="Kem bán chạy">Kem bán chạy</button>
             <button type="button" data-q="Có mã giảm giá không?">Mã giảm giá</button>
+            <button type="button" data-q="Kem dưới 50 nghìn">Kem dưới 50 nghìn</button>
             <button type="button" data-q="Đơn hàng của tôi tới đâu rồi?">Đơn của tôi</button>
-            <button type="button" data-q="Kem sầu riêng giá bao nhiêu?">Giá sầu riêng</button>
+            <button type="button" data-q="Phí ship bao nhiêu?">Phí ship</button>
             <button type="button" id="chatHumanBtn">Gặp nhân viên</button>
           </div>
           <form id="chatForm" class="chat-form">
@@ -86,7 +85,7 @@
         <script>window.CTX = '${pageContext.request.contextPath}';</script>
         <script src="${pageContext.request.contextPath}/assets/js/search.js?v=20261211"></script>
         <script src="${pageContext.request.contextPath}/assets/js/hover-video.js?v=20261211"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/chat.js?v=20261211"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/chat.js?v=20261221"></script>
         <c:if test="${sessionScope.toast_msg != null}">
         <script>window.__toastMsg = ${sessionScope.toast_msg_json}; window.__toastOk = ${sessionScope.toast_ok};</script>
         <c:remove var="toast_msg" scope="session"/><c:remove var="toast_ok" scope="session"/><c:remove var="toast_msg_json" scope="session"/>

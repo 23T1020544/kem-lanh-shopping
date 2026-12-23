@@ -61,7 +61,10 @@ public class GeminiChat {
                 + "don, hay noi dung nhu vay, khong tu doan trang thai don. Thanh toan chuyen "
                 + "khoan va MoMo tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
                 + "that. Neu khach hoi ngoai pham vi shop, tra loi ngan gon roi kheo leo "
-                + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach.";
+                + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach. "
+                + "Neu co lich su hoi thoai va san pham gan nhat trong du lieu, hay dung chung "
+                + "de hieu cau hoi tiep nhu 'cai do con hang khong', 'them 2 cai'; gia va ton kho "
+                + "cua san pham do phai lay dung tu du lieu duoc cung cap.";
         String body = "{"
                 + "\"systemInstruction\":{\"parts\":[{\"text\":\"" + escapeJson(system) + "\"}]},"
                 + "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""

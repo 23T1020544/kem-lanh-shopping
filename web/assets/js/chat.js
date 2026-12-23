@@ -25,13 +25,19 @@
     function formatPrice(v) {
         return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
     }
-    function addProducts(products) {
+    function updateCartBadge(count) {
+        var badge = document.getElementById('cartCountBadge');
+        if (badge && typeof count !== 'undefined') badge.textContent = count;
+    }
+    function addProducts(products, canBuy) {
         if (!products || !products.length) return;
         var wrap = document.createElement('div');
         wrap.className = 'chat-products';
         products.forEach(function (p) {
+            var card = document.createElement('div');
+            card.className = 'chat-product';
             var a = document.createElement('a');
-            a.className = 'chat-product';
+            a.className = 'chat-product-link';
             a.href = ctx + '/product-detail?id=' + p.id;
             var img = document.createElement('img');
             img.src = ctx + '/assets/images/' + p.image;
@@ -42,15 +48,63 @@
             name.textContent = p.name;
             var price = document.createElement('span');
             price.className = 'chat-product-price';
-            price.textContent = formatPrice(p.price);
+            price.textContent = formatPrice(p.price) + (p.inStock === false ? ' - Hết hàng' : '');
             info.appendChild(name);
             info.appendChild(price);
             a.appendChild(img);
             a.appendChild(info);
-            wrap.appendChild(a);
+            card.appendChild(a);
+            if (canBuy !== false && p.inStock !== false) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'chat-add-cart';
+                btn.textContent = 'Thêm vào giỏ';
+                btn.addEventListener('click', function () {
+                    btn.disabled = true;
+                    fetch(ctx + '/cart?action=add&id=' + p.id + '&quantity=1&ajax=1',
+                            { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            updateCartBadge(data.cartCount);
+                            if (window.showToast) window.showToast(data.message, data.ok);
+                            else addMessage(data.message, 'bot');
+                        })
+                        .catch(function () { addMessage('Mình chưa thêm vào giỏ được, bạn thử lại giúp mình nhé.', 'bot'); })
+                        .then(function () { btn.disabled = false; });
+                });
+                card.appendChild(btn);
+            }
+            wrap.appendChild(card);
         });
         messages.appendChild(wrap);
         scrollBottom();
+    }
+    function renderSuggestions(list) {
+        var quick = box.querySelector('.chat-quick');
+        if (!quick || !list || !list.length) return;
+        quick.querySelectorAll('button[data-q]').forEach(function (b) { b.remove(); });
+        var human = document.getElementById('chatHumanBtn');
+        list.forEach(function (text) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-q', text);
+            btn.textContent = text;
+            btn.addEventListener('click', function () { ask(text); });
+            if (human) quick.insertBefore(btn, human); else quick.appendChild(btn);
+        });
+    }
+    function addTyping() {
+        var div = document.createElement('div');
+        div.className = 'chat-msg bot chat-typing';
+        div.setAttribute('aria-label', 'Shop đang trả lời');
+        for (var i = 0; i < 3; i++) {
+            var dot = document.createElement('span');
+            dot.className = 'chat-typing-dot';
+            div.appendChild(dot);
+        }
+        messages.appendChild(div);
+        scrollBottom();
+        return div;
     }
     function localReply(q) {
         var s = q.toLowerCase();
@@ -69,7 +123,7 @@
         if (!q || !q.trim()) return;
         addMessage(q, 'user');
         input.value = '';
-        var typing = addMessage('Shop đang trả lời...', 'bot');
+        var typing = addTyping();
         var body = new URLSearchParams();
         body.append('message', q);
         fetch(ctx + '/chat', { method: 'POST', body: body })
@@ -77,7 +131,9 @@
             .then(function (data) {
                 typing.remove();
                 addMessage(data.reply, 'bot');
-                addProducts(data.products);
+                addProducts(data.products, data.canBuy);
+                updateCartBadge(data.cartCount);
+                renderSuggestions(data.suggestions);
             })
             .catch(function () {
                 typing.remove();

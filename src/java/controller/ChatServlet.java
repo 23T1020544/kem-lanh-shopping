@@ -19,6 +19,7 @@ import model.Category;
 import model.Coupon;
 import model.Order;
 import model.Product;
+import model.CartItem;
 import model.User;
 
 /**
@@ -186,6 +187,93 @@ public class ChatServlet extends HttpServlet {
         return 0;
     }
 
+
+    // ===== Ngu canh hoi thoai trong session =====
+    private String cleanForHistory(String text) {
+        if (text == null) return "";
+        String t = text.replaceAll("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[email]")
+                       .replaceAll("\\b0\\d{9}\\b", "[so dien thoai]")
+                       .replaceAll("\\s+", " ").trim();
+        return t.length() > 220 ? t.substring(0, 220) : t;
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> chatHistory(jakarta.servlet.http.HttpSession session) {
+        Object v = session.getAttribute("chat_history");
+        if (v instanceof List) return (List<String>) v;
+        List<String> h = new ArrayList<>();
+        session.setAttribute("chat_history", h);
+        return h;
+    }
+
+    private void rememberTurn(jakarta.servlet.http.HttpSession session, String userMsg, String botReply) {
+        List<String> h = chatHistory(session);
+        h.add("Khach: " + cleanForHistory(userMsg));
+        h.add("Shop: " + cleanForHistory(botReply));
+        while (h.size() > 12) h.remove(0); // giu toi da 6 luot hoi-dap
+    }
+
+    private Product lastProduct(jakarta.servlet.http.HttpSession session) {
+        Object id = session.getAttribute("chat_last_product_id");
+        if (id instanceof Integer) {
+            try { return Database.getProductDao().find((Integer) id); } catch (Exception e) { return null; }
+        }
+        return null;
+    }
+
+    /** Them vao gio ngay trong chat, ton trong ton kho; tra ve cau thong bao. */
+    private String addToChatCart(jakarta.servlet.http.HttpSession session, Product p, int qty) {
+        @SuppressWarnings("unchecked")
+        List<CartItem> cart = (List<CartItem>) session.getAttribute("cart");
+        if (cart == null) { cart = new ArrayList<>(); session.setAttribute("cart", cart); }
+        if (!p.isStatus() || p.getQuantity() <= 0) {
+            return p.getName() + " hiện đã hết hàng hoặc ngừng bán nên mình chưa thêm vào giỏ được.";
+        }
+        boolean capped = false;
+        boolean found = false;
+        for (CartItem item : cart) {
+            if (item.getProduct().getId() == p.getId()) {
+                int wanted = item.getQuantity() + qty;
+                if (wanted > p.getQuantity()) { wanted = p.getQuantity(); capped = true; }
+                item.setQuantity(wanted);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            if (qty > p.getQuantity()) { qty = p.getQuantity(); capped = true; }
+            cart.add(new CartItem(p, qty));
+        }
+        int count = 0; double total = 0;
+        for (CartItem item : cart) { count += item.getQuantity(); total += item.getSubtotal(); }
+        session.setAttribute("cartCount", count);
+        session.setAttribute("cartTotal", total);
+        return capped
+            ? p.getName() + " chỉ còn " + p.getQuantity() + " trong kho, mình đã lấy tối đa vào giỏ cho bạn."
+            : "Đã thêm " + qty + " x " + p.getName() + " (" + money(p.getPrice()) + "/cái) vào giỏ hàng cho bạn.";
+    }
+
+    private List<String> suggestionsFor(List<Product> products, String q) {
+        List<String> out = new ArrayList<>();
+        if (products != null && !products.isEmpty()) {
+            out.add("Cái đó còn hàng không?");
+            out.add("Thêm 2 cái vào giỏ");
+            out.add("Kem bán chạy");
+            out.add("Có mã giảm giá không?");
+        } else if (q.contains("don")) {
+            out.add("Đơn hàng của tôi tới đâu rồi?");
+            out.add("Phí ship bao nhiêu?");
+            out.add("Kem bán chạy");
+        } else {
+            out.add("Kem bán chạy");
+            out.add("Có mã giảm giá không?");
+            out.add("Kem dưới 50 nghìn");
+            out.add("Đơn hàng của tôi tới đâu rồi?");
+            out.add("Phí ship bao nhiêu?");
+        }
+        return out;
+    }
+
     /** Ngu canh du lieu that gui kem cho AI, khong chua thong tin ca nhan cua khach. */
     private String shopContext() {
         StringBuilder sb = new StringBuilder();
@@ -242,11 +330,24 @@ public class ChatServlet extends HttpServlet {
      * Hoi AI Gemini tra loi dua tren du kien that vua truy van tu database.
      * Khong co khoa hoac AI loi thi tra null de dung cau tra loi SQL.
      */
-    private String askAi(String message, String facts, List<Product> products) {
+    private String askAi(String message, String facts, List<Product> products,
+            jakarta.servlet.http.HttpSession session) {
         if (!data.utils.GeminiChat.isEnabled()) {
             return null;
         }
         StringBuilder ctx = new StringBuilder(shopContext());
+        List<String> history = chatHistory(session);
+        if (!history.isEmpty()) {
+            ctx.append("\nLich su hoi thoai gan day (dung de hieu cau hoi tiep nhu 'cai do', 'mon nay'):\n");
+            for (String line : history) ctx.append(line).append("\n");
+        }
+        Product last = lastProduct(session);
+        if (last != null) {
+            ctx.append("\nSan pham gan nhat dang duoc nhac toi: ").append(last.getName())
+               .append(" - ").append(money(last.getPrice()))
+               .append(last.isStatus() && last.getQuantity() > 0
+                       ? ", con " + last.getQuantity() + " trong kho." : ", hien het hang/ngung ban.");
+        }
         ctx.append("\nDu lieu truy van that lien quan cau hoi nay (chi duoc dung cac du kien nay "
                 + "cho gia, ma giam gia, san pham va don hang, khong tu them du kien khac): ")
            .append(facts);
@@ -266,12 +367,44 @@ public class ChatServlet extends HttpServlet {
             message = message.substring(0, 500);
         }
         String q = noAccent(message == null ? "" : message.trim());
-        User user = (User) request.getSession().getAttribute("user");
+        jakarta.servlet.http.HttpSession session = request.getSession();
+        User user = (User) session.getAttribute("user");
+        boolean isAdmin = user != null && "admin".equals(user.getRole());
         String reply;
         List<Product> products = new ArrayList<>();
+        Product lastP = lastProduct(session);
+        boolean pronoun = has(q, "cai do", "cai nay", "mon do", "mon nay", "kem do", "kem nay", "no con", "con hang khong");
+        boolean addIntent = has(q, "them vao gio", "cho vao gio", "mua cai", "lay cai", "them 1", "them 2", "them 3", "them 4", "them 5");
+        boolean followUp = lastP != null && (pronoun || addIntent
+                || (q.length() <= 40 && has(q, "con hang", "con khong", "gia sao", "bao nhieu tien")));
 
         if (q.isEmpty()) {
             reply = "Bạn cứ nhắn câu hỏi cho mình nhé, ví dụ: kem sầu riêng giá bao nhiêu, đơn hàng của tôi tới đâu, có mã giảm giá không...";
+        } else if (followUp) {
+            // ===== Cau hoi tiep ve san pham gan nhat (ngu canh session) =====
+            products.add(lastP);
+            if (addIntent) {
+                if (isAdmin) {
+                    reply = "Tài khoản quản trị chỉ dùng để quản lý shop nên mình không thêm vào giỏ được. Bạn đăng xuất và dùng tài khoản khách để mua hàng nhé.";
+                } else {
+                    int qty = 1;
+                    Matcher qm = Pattern.compile("them\\s*(\\d+)").matcher(q);
+                    if (qm.find()) qty = Math.max(1, Math.min(99, Integer.parseInt(qm.group(1))));
+                    reply = addToChatCart(session, lastP, qty);
+                }
+            } else if (has(q, "gia", "bao nhieu")) {
+                reply = lastP.getName() + " giá " + money(lastP.getPrice()) + " bạn nhé"
+                        + (lastP.isStatus() && lastP.getQuantity() > 0
+                            ? ", hiện còn " + lastP.getQuantity() + " trong kho." : ", nhưng hiện đã hết hàng hoặc ngừng bán.");
+            } else {
+                reply = lastP.isStatus() && lastP.getQuantity() > 0
+                        ? lastP.getName() + " còn hàng bạn nhé, trong kho còn " + lastP.getQuantity()
+                          + ", giá " + money(lastP.getPrice()) + ". Bạn bấm Thêm vào giỏ ngay dưới thẻ sản phẩm, hoặc nhắn 'thêm 2 cái vào giỏ' để mình thêm giúp."
+                        : lastP.getName() + " hiện đã hết hàng hoặc ngừng bán rồi bạn. Bạn xem thử mấy vị bán chạy khác nhé.";
+                if (!(lastP.isStatus() && lastP.getQuantity() > 0)) {
+                    products = Database.getProductDao().findBestSellers(4);
+                }
+            }
         } else if (q.contains("don hang") || q.contains("don cua") || q.contains("kiem tra don") || q.contains("theo doi don")) {
             // ===== Trang thai don hang (du lieu that theo tai khoan) =====
             if (user == null) {
@@ -483,9 +616,14 @@ public class ChatServlet extends HttpServlet {
         // AI tra loi tat ca cau hoi hop le, dua tren du kien that o tren;
         // AI loi/khong khoa thi giu nguyen cau tra loi SQL lam du phong.
         if (!q.isEmpty()) {
-            String aiReply = askAi(message, reply, products);
+            String aiReply = askAi(message, reply, products, session);
             if (aiReply != null) {
                 reply = aiReply;
+            }
+            rememberTurn(session, message, reply);
+            if (!products.isEmpty()) {
+                session.setAttribute("chat_last_product_id", products.get(0).getId());
+                session.setAttribute("chat_last_product_name", products.get(0).getName());
             }
         }
 
@@ -498,7 +636,19 @@ public class ChatServlet extends HttpServlet {
             json.append("{\"id\":").append(p.getId())
                 .append(",\"name\":\"").append(escapeJson(p.getName())).append("\"")
                 .append(",\"price\":").append((long) p.getPrice())
-                .append(",\"image\":\"").append(escapeJson(p.getImage())).append("\"}");
+                .append(",\"image\":\"").append(escapeJson(p.getImage())).append("\"")
+                .append(",\"stock\":").append(p.getQuantity())
+                .append(",\"inStock\":").append(p.isStatus() && p.getQuantity() > 0)
+                .append("}");
+        }
+        json.append("],\"canBuy\":").append(!isAdmin);
+        Object cc = session.getAttribute("cartCount");
+        json.append(",\"cartCount\":").append(cc instanceof Integer ? cc : 0);
+        json.append(",\"suggestions\":[");
+        List<String> sugg = suggestionsFor(products, q);
+        for (int i = 0; i < sugg.size(); i++) {
+            if (i > 0) json.append(",");
+            json.append("\"").append(escapeJson(sugg.get(i))).append("\"");
         }
         json.append("]}");
         try (PrintWriter out = response.getWriter()) {
