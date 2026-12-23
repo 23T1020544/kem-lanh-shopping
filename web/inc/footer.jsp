@@ -85,7 +85,7 @@
         <script>window.CTX = '${pageContext.request.contextPath}';</script>
         <script src="${pageContext.request.contextPath}/assets/js/search.js?v=20261211"></script>
         <script src="${pageContext.request.contextPath}/assets/js/hover-video.js?v=20261211"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/chat.js?v=20261221"></script>
+        <script src="${pageContext.request.contextPath}/assets/js/chat.js?v=20261223"></script>
         <c:if test="${sessionScope.toast_msg != null}">
         <script>window.__toastMsg = ${sessionScope.toast_msg_json}; window.__toastOk = ${sessionScope.toast_ok};</script>
         <c:remove var="toast_msg" scope="session"/><c:remove var="toast_ok" scope="session"/><c:remove var="toast_msg_json" scope="session"/>

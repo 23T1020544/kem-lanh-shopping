@@ -117,7 +117,7 @@ public class ChatServlet extends HttpServlet {
             return "";
         }
         return s.replace("\\", "\\\\").replace("\"", "\\\"")
-                .replace("\n", " ").replace("\r", " ");
+                .replace("\n", "\\n").replace("\r", " ");
     }
 
     private List<Product> searchByTerms(String[] terms, int cap) {
@@ -274,56 +274,17 @@ public class ChatServlet extends HttpServlet {
         return out;
     }
 
-    /** Ngu canh du lieu that gui kem cho AI, khong chua thong tin ca nhan cua khach. */
+    /**
+     * Thong tin shop co dinh gui kem cho AI (khong truy van database moi tin
+     * nhan cho nhanh; du kien that lien quan cau hoi nam o phan facts).
+     */
     private String shopContext() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Kem Lanh Shop, 77 Nguyen Hue, TP. Hue. Hotline 0901 000 001, email hotro@kemlanh.vn. ");
-        sb.append("Mo cua 8h00-22h00 hang ngay. Phi giao hang ").append(money(data.utils.Constants.SHIPPING_FEE))
-          .append(", mien phi don tu ").append(money(data.utils.Constants.FREE_SHIPPING_THRESHOLD)).append(". ");
-        sb.append("Thanh toan COD, chuyen khoan VietQR va MoMo (gia lap). ");
-        sb.append("Don hoan thanh duoc tich 1 diem moi 10.000d, 1 diem = 1.000d, dung diem tru toi da 50% tien hang sau giam gia, huy don duoc hoan diem. ");
-        sb.append("Kem giao trong hop giu lanh, bao quan ngan da -18 do C. Kem chay, giao sai mon hoac hong thi bao shop trong 24 gio de duoc doi/hoan. ");
-        sb.append("Khach dang ky tai khoan tren web de dat hang, xem don, tich diem; quen mat khau dung muc Quen mat khau bang email va so dien thoai da dang ky.\n");
-        try {
-            sb.append("Danh muc: ");
-            boolean first = true;
-            for (Category c : Database.getCategoryDao().findAll()) {
-                if (!first) sb.append(", ");
-                sb.append(c.getName());
-                first = false;
-            }
-            List<Product> byPrice = activeByPrice();
-            if (!byPrice.isEmpty()) {
-                sb.append(".\nShop co ").append(byPrice.size()).append(" san pham dang ban, gia tu ")
-                  .append(money(byPrice.get(0).getPrice())).append(" (").append(byPrice.get(0).getName())
-                  .append(") den ").append(money(byPrice.get(byPrice.size() - 1).getPrice()))
-                  .append(" (").append(byPrice.get(byPrice.size() - 1).getName()).append(").");
-            }
-            sb.append("\nKem ban chay: ");
-            first = true;
-            for (Product p : Database.getProductDao().findBestSellers(8)) {
-                if (!first) sb.append(" | ");
-                sb.append(p.getName()).append(" - ").append(money(p.getPrice()));
-                first = false;
-            }
-            sb.append(".\n");
-            String today = java.time.LocalDate.now().toString();
-            sb.append("Ma giam gia dang chay: ");
-            first = true;
-            for (Coupon c : Database.getCouponDao().findAll()) {
-                if (c.isStatus() && (c.getExpiry_date() == null || c.getExpiry_date().compareTo(today) >= 0)) {
-                    if (!first) sb.append(" | ");
-                    sb.append(c.getCode()).append(" giam ").append(c.getPercent())
-                      .append("% don tu ").append(money(c.getMin_subtotal()));
-                    first = false;
-                }
-            }
-            if (first) sb.append("khong co");
-            sb.append(".");
-        } catch (Exception e) {
-            // Thieu ngu canh van de AI tra loi phan thong tin shop co dinh.
-        }
-        return sb.toString();
+        return "Kem Lanh Shop, 77 Nguyen Hue, TP. Hue. Hotline 0901 000 001, email hotro@kemlanh.vn. "
+                + "Mo cua 8h00-22h00 hang ngay. Phi giao hang " + money(data.utils.Constants.SHIPPING_FEE)
+                + ", mien phi don tu " + money(data.utils.Constants.FREE_SHIPPING_THRESHOLD) + ". "
+                + "Thanh toan COD, chuyen khoan VietQR va MoMo (gia lap). "
+                + "Don hoan thanh tich 1 diem moi 10.000d, 1 diem = 1.000d, dung diem tru toi da 50% tien hang sau giam gia, huy don hoan diem. "
+                + "Bao quan ngan da -18 do C; kem chay, giao sai hoac hong bao shop trong 24 gio de doi/hoan.";
     }
 
     /**
@@ -331,7 +292,7 @@ public class ChatServlet extends HttpServlet {
      * Khong co khoa hoac AI loi thi tra null de dung cau tra loi SQL.
      */
     private String askAi(String message, String facts, List<Product> products,
-            jakarta.servlet.http.HttpSession session) {
+            jakarta.servlet.http.HttpSession session, Product last) {
         if (!data.utils.GeminiChat.isEnabled()) {
             return null;
         }
@@ -339,9 +300,9 @@ public class ChatServlet extends HttpServlet {
         List<String> history = chatHistory(session);
         if (!history.isEmpty()) {
             ctx.append("\nLich su hoi thoai gan day (dung de hieu cau hoi tiep nhu 'cai do', 'mon nay'):\n");
-            for (String line : history) ctx.append(line).append("\n");
+            int from = Math.max(0, history.size() - 6); // chi gui 3 luot gan nhat
+            for (int i = from; i < history.size(); i++) ctx.append(history.get(i)).append("\n");
         }
-        Product last = lastProduct(session);
         if (last != null) {
             ctx.append("\nSan pham gan nhat dang duoc nhac toi: ").append(last.getName())
                .append(" - ").append(money(last.getPrice()))
@@ -616,7 +577,7 @@ public class ChatServlet extends HttpServlet {
         // AI tra loi tat ca cau hoi hop le, dua tren du kien that o tren;
         // AI loi/khong khoa thi giu nguyen cau tra loi SQL lam du phong.
         if (!q.isEmpty()) {
-            String aiReply = askAi(message, reply, products, session);
+            String aiReply = askAi(message, reply, products, session, lastP);
             if (aiReply != null) {
                 reply = aiReply;
             }

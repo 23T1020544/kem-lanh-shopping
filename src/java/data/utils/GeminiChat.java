@@ -23,7 +23,7 @@ public class GeminiChat {
     private static final int MAX_MESSAGE_LENGTH = 500;
 
     private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
+            .connectTimeout(Duration.ofSeconds(3))
             .build();
 
     private GeminiChat() {
@@ -62,6 +62,10 @@ public class GeminiChat {
                 + "khoan va MoMo tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
                 + "that. Neu khach hoi ngoai pham vi shop, tra loi ngan gon roi kheo leo "
                 + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach. "
+                + "Chi tra loi van ban thuong, tuyet doi khong dung markdown: khong dau **, "
+                + "khong dau #, khong gach dau dong dang markdown, khong bang. Khi liet ke "
+                + "(vi du ma giam gia) hay liet ke day du moi muc trong du lieu, moi muc mot "
+                + "dong ngan gon, va luon ket thuc tron cau, khong bo do giua chung. "
                 + "Neu co lich su hoi thoai va san pham gan nhat trong du lieu, hay dung chung "
                 + "de hieu cau hoi tiep nhu 'cai do con hang khong', 'them 2 cai'; gia va ton kho "
                 + "cua san pham do phai lay dung tu du lieu duoc cung cap.";
@@ -70,12 +74,13 @@ public class GeminiChat {
                 + "\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\""
                 + escapeJson("Du lieu shop:\n" + shopContext + "\n\nCau hoi cua khach: " + message)
                 + "\"}]}],"
-                + "\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":800}"
+                + "\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":1500,"
+                + "\"thinkingConfig\":{\"thinkingLevel\":\"minimal\"}}"
                 + "}";
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(ENDPOINT))
-                    .timeout(Duration.ofSeconds(10))
+                    .timeout(Duration.ofSeconds(8))
                     .header("Content-Type", "application/json")
                     .header("x-goog-api-key", key.trim())
                     .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
@@ -97,11 +102,17 @@ public class GeminiChat {
                         + " model=" + MODEL + " error=" + err);
                 return null;
             }
+            if (response.body() != null && response.body().contains("\"MAX_TOKENS\"")) {
+                // Cau tra loi bi cat do het ngan sach token: bo, de ChatServlet
+                // dung cau tra loi SQL tron ven thay vi hien cau cut.
+                System.err.println("[GeminiChat] finishReason=MAX_TOKENS, dung fallback SQL");
+                return null;
+            }
             String text = extractText(response.body());
             if (text == null) {
                 return null;
             }
-            text = text.trim();
+            text = cleanMarkdown(text).trim();
             return text.isEmpty() ? null : text;
         } catch (Exception e) {
             // Mat mang, timeout, het quota... deu de ChatServlet fallback SQL.
@@ -109,6 +120,16 @@ public class GeminiChat {
                     + ": " + String.valueOf(e.getMessage()));
             return null;
         }
+    }
+
+    /** Bo markdown tho (**, __, `, # dau dong) de bong bong chat hien chu thuong. */
+    static String cleanMarkdown(String s) {
+        if (s == null) {
+            return "";
+        }
+        return s.replace("**", "").replace("__", "").replace("`", "")
+                .replaceAll("(?m)^\\s*#{1,6}\\s*", "")
+                .replaceAll("(?m)^\\s*[-*]\\s+", "- ");
     }
 
     static String escapeJson(String s) {

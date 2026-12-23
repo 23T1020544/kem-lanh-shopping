@@ -17,7 +17,8 @@
     function addMessage(text, who) {
         var div = document.createElement('div');
         div.className = 'chat-msg ' + who;
-        div.textContent = text;
+        div.textContent = String(text == null ? '' : text)
+            .replace(/\*\*/g, '').replace(/__/g, '').replace(/`/g, '');
         messages.appendChild(div);
         scrollBottom();
         return div;
