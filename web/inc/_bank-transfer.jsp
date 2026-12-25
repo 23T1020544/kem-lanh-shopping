@@ -5,8 +5,7 @@
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-md-8">
-        <h1 class="mb-4">Chuyển khoản ngân hàng (giả lập)</h1>
-        <div class="alert alert-info">Đây là chức năng chuyển khoản giả lập phục vụ học tập, không chuyển tiền thật.</div>
+        <h1 class="mb-4">Chuyển khoản ngân hàng</h1>
         <table class="table table-bordered">
           <tr><th>Ngân hàng</th><td>Vietcombank - Chi nhánh Huế</td></tr>
           <tr><th>Số tài khoản</th><td>0161001234567</td></tr>

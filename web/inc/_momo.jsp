@@ -5,8 +5,7 @@
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-md-8">
-        <h1 class="mb-4" style="color:#a50064">Thanh toán bằng ví MoMo (giả lập)</h1>
-        <div class="alert alert-info">Đây là chức năng thanh toán MoMo giả lập phục vụ học tập, không chuyển tiền thật.</div>
+        <h1 class="mb-4" style="color:#a50064">Thanh toán bằng ví MoMo</h1>
         <table class="table table-bordered">
           <tr><th>Ví MoMo</th><td>Kem Lạnh Shop</td></tr>
           <tr><th>Số điện thoại</th><td>0901 000 001</td></tr>

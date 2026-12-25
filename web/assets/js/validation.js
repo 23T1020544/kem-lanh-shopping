@@ -34,7 +34,7 @@ function validateProduct(form) {
     return true;
 }
 
-// Thanh toan the online GIA LAP: hien/an form the, dinh dang so the, kiem tra Luhn
+// Thanh toan the online: hien/an form the, dinh dang so the, kiem tra Luhn
 function luhnValid(digits) {
     if (digits.length < 13 || digits.length > 19) return false;
     var sum = 0, dbl = false;
@@ -46,17 +46,55 @@ function luhnValid(digits) {
     }
     return sum % 10 === 0;
 }
+function cardField(form, id, name) {
+    return form.querySelector("#" + id) || form[name];
+}
+function onlyDigits(value) {
+    // Chuan hoa chu so toan chieu va bo khoang trang/ky tu an khi doc gia tri
+    return (value || "").replace(/[\uFF10-\uFF19]/g, function (c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 48);
+    }).replace(/[^0-9]/g, "");
+}
+function cardError(form, field, errorId, message) {
+    var box = form.querySelector("#" + errorId);
+    if (box) { box.textContent = message; box.style.display = "block"; }
+    if (field) { field.classList.add("is-invalid"); field.focus(); }
+    return false;
+}
+function clearCardErrors(form) {
+    ["cardNumberError", "cardHolderError", "cardExpiryError", "cardCvvError"].forEach(function (id) {
+        var box = form.querySelector("#" + id);
+        if (box) { box.textContent = ""; box.style.display = "none"; }
+    });
+    ["cardNumber", "cardHolder", "cardExpiry", "cardCvv"].forEach(function (id) {
+        var field = form.querySelector("#" + id);
+        if (field) field.classList.remove("is-invalid");
+    });
+}
 function validateCardFields(form) {
-    var digits = (form.card_number.value || "").replace(/[^0-9]/g, "");
-    if (digits.length < 13 || digits.length > 19) return showError("So the phai gom 13 den 19 chu so!");
-    if (!luhnValid(digits)) return showError("So the khong hop le. Hay dung the thu nghiem 4242 4242 4242 4242!");
-    if (form.card_holder.value.trim().length < 2) return showError("Vui long nhap ten chu the!");
-    var exp = form.card_expiry.value.trim();
-    if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(exp)) return showError("Han dung the phai dung dinh dang MM/YY, vi du 12/30!");
+    clearCardErrors(form);
+    var numberField = cardField(form, "cardNumber", "card_number");
+    var holderField = cardField(form, "cardHolder", "card_holder");
+    var expiryField = cardField(form, "cardExpiry", "card_expiry");
+    var cvvField = cardField(form, "cardCvv", "card_cvv");
+    var digits = onlyDigits(numberField ? numberField.value : "");
+    if (digits.length < 13 || digits.length > 19)
+        return cardError(form, numberField, "cardNumberError", "Số thẻ phải gồm 13 đến 19 chữ số.");
+    if (!luhnValid(digits))
+        return cardError(form, numberField, "cardNumberError", "Số thẻ không hợp lệ, vui lòng kiểm tra lại.");
+    if (!holderField || holderField.value.trim().length < 2)
+        return cardError(form, holderField, "cardHolderError", "Vui lòng nhập tên chủ thẻ.");
+    var exp = expiryField ? expiryField.value.trim() : "";
+    if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(exp))
+        return cardError(form, expiryField, "cardExpiryError", "Hạn dùng phải đúng định dạng MM/YY.");
     var parts = exp.split("/"), now = new Date();
     var expDate = new Date(2000 + Number(parts[1]), Number(parts[0]), 0);
-    if (expDate < now) return showError("The da het han dung!");
-    if (!/^[0-9]{3,4}$/.test(form.card_cvv.value.trim())) return showError("Ma CVV phai gom 3 hoac 4 chu so!");
+    if (expDate < now)
+        return cardError(form, expiryField, "cardExpiryError", "Thẻ đã hết hạn dùng.");
+    var cvv = onlyDigits(cvvField ? cvvField.value : "");
+    if (cvv.length < 3 || cvv.length > 4)
+        return cardError(form, cvvField, "cardCvvError", "Mã CVV phải gồm 3 hoặc 4 chữ số.");
+    if (cvvField) cvvField.value = cvv;
     return true;
 }
 document.addEventListener("DOMContentLoaded", function () {
@@ -73,6 +111,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (num) num.addEventListener("input", function () {
         var d = num.value.replace(/[^0-9]/g, "").slice(0, 19);
         num.value = d.replace(/(.{4})/g, "$1 ").trim();
+    });
+    ["cardNumber", "cardHolder", "cardExpiry", "cardCvv"].forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field) field.addEventListener("input", function () {
+            field.classList.remove("is-invalid");
+            var box = document.getElementById(id + "Error");
+            if (box) { box.textContent = ""; box.style.display = "none"; }
+        });
+    });
+    var cvv = document.getElementById("cardCvv");
+    if (cvv) cvv.addEventListener("input", function () {
+        cvv.value = onlyDigits(cvv.value).slice(0, 4);
     });
     var exp = document.getElementById("cardExpiry");
     if (exp) exp.addEventListener("input", function () {

@@ -282,7 +282,7 @@ public class ChatServlet extends HttpServlet {
         return "Kem Lanh Shop, 77 Nguyen Hue, TP. Hue. Hotline 0901 000 001, email hotro@kemlanh.vn. "
                 + "Mo cua 8h00-22h00 hang ngay. Phi giao hang " + money(data.utils.Constants.SHIPPING_FEE)
                 + ", mien phi don tu " + money(data.utils.Constants.FREE_SHIPPING_THRESHOLD) + ". "
-                + "Thanh toan COD, chuyen khoan VietQR, MoMo va the online (tat ca gia lap); thanh toan online thanh cong thi don tu xac nhan, khong cho admin. "
+                + "Thanh toan COD, chuyen khoan VietQR, MoMo va the thanh toan online. "
                 + "Don hoan thanh tich 1 diem moi 10.000d, 1 diem = 1.000d, dung diem tru toi da 50% tien hang sau giam gia, huy don hoan diem. "
                 + "Bao quan ngan da -18 do C; kem chay, giao sai hoac hong bao shop trong 24 gio de doi/hoan.";
     }
@@ -432,7 +432,7 @@ public class ChatServlet extends HttpServlet {
             reply = "Phí giao hàng là " + money(data.utils.Constants.SHIPPING_FEE) + ", và MIỄN PHÍ cho đơn từ "
                     + money(data.utils.Constants.FREE_SHIPPING_THRESHOLD) + " bạn nhé. Kem được giao trong hộp giữ lạnh nên vẫn nguyên lạnh khi tới tay bạn.";
         } else if (q.contains("thanh toan") || q.contains("momo") || q.contains("chuyen khoan") || q.contains("cod") || q.contains("the online") || q.contains("the ngan hang") || q.contains("visa")) {
-            reply = "Shop nhận thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng, ví MoMo hoặc thẻ thanh toán online (giả lập) bạn nhé. Thanh toán online thành công thì đơn được xác nhận tự động luôn, không phải chờ shop duyệt. Bạn chọn phương thức ở bước thanh toán, nhớ chỉ dùng thẻ thử nghiệm, đừng nhập thẻ thật.";
+            reply = "Shop nhận thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng, ví MoMo hoặc thẻ thanh toán online bạn nhé. Bạn chọn phương thức ở bước thanh toán.";
         } else if (q.contains("mo cua") || q.contains("may gio") || q.contains("gio mo")) {
             reply = "Shop mở cửa 8h00 - 22h00 hằng ngày bạn nhé.";
         } else if (q.contains("dia chi") || q.contains("o dau") || q.contains("cua hang")) {

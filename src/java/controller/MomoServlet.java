@@ -52,10 +52,10 @@ public class MomoServlet extends HttpServlet {
             if (order != null && order.getId_user() == user.getId()
                     && Database.getOrderDao().confirmPaidOrder(id)) {
                 Database.getNotificationDao().notifyUser(user.getId(), "Thanh toán thành công đơn #" + id,
-                        "Đơn hàng #" + id + " đã thanh toán bằng ví MoMo (giả lập) và được xác nhận tự động, shop sẽ giao hàng sớm cho bạn.",
+                        "Đơn hàng #" + id + " đã thanh toán bằng ví MoMo và đã được xác nhận, shop sẽ giao hàng sớm cho bạn.",
                         "orders?id=" + id);
                 Database.getNotificationDao().notifyAdmins("Đơn #" + id + " đã thanh toán tự động",
-                        "Khách đã thanh toán đơn #" + id + " bằng ví MoMo (giả lập); đơn đã tự xác nhận, không cần xác nhận thủ công.",
+                        "Khách đã thanh toán đơn #" + id + " bằng ví MoMo; đơn đã được xác nhận.",
                         "admin/orders");
             }
             response.sendRedirect("checkout-success?id=" + id);

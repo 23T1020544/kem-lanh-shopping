@@ -176,15 +176,15 @@ public class CheckoutServlet extends HttpServlet {
             request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
             return;
         }
-        String payLabel = cardPaid ? "Thẻ online (giả lập) - đã thanh toán, đã xác nhận tự động"
-                : "BANK_TRANSFER".equals(payment_method) ? "Chuyển khoản ngân hàng (giả lập)"
-                : "MOMO".equals(payment_method) ? "Ví MoMo (giả lập)" : "COD";
+        String payLabel = cardPaid ? "Thẻ online - đã thanh toán, đã xác nhận"
+                : "BANK_TRANSFER".equals(payment_method) ? "Chuyển khoản ngân hàng"
+                : "MOMO".equals(payment_method) ? "Ví MoMo" : "COD";
         Database.getNotificationDao().notifyAdmins("Đơn hàng mới #" + id_order,
                 "Khách " + name.trim() + " vừa đặt đơn " + String.format("%,.0f", total) + " VNĐ (" + payLabel + ").",
                 "admin/orders");
         if (cardPaid) {
             Database.getNotificationDao().notifyUser(user.getId(), "Thanh toán thành công đơn #" + id_order,
-                    "Đơn hàng #" + id_order + " đã thanh toán bằng thẻ online (giả lập) và được xác nhận tự động, shop sẽ giao hàng sớm cho bạn.",
+                    "Đơn hàng #" + id_order + " đã thanh toán bằng thẻ online và đã được xác nhận, shop sẽ giao hàng sớm cho bạn.",
                     "orders?id=" + id_order);
         }
         session.removeAttribute("cart");

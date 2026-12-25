@@ -55,7 +55,7 @@ public class AdminOrderServlet extends HttpServlet {
                             Database.getPointDao().refundForOrder(id);
                             if (before.isOnline_paid()) {
                                 Database.getOrderDao().updatePaymentStatus(id, "REFUNDED");
-                                msg += " Số tiền đã thanh toán online sẽ được hoàn lại (hoàn tiền giả lập), điểm đã dùng cũng được hoàn.";
+                                msg += " Số tiền đã thanh toán online sẽ được hoàn lại, điểm đã dùng cũng được hoàn.";
                             }
                         }
                         Database.getNotificationDao().notifyUser(before.getId_user(),

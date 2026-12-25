@@ -49,14 +49,14 @@ public class Order {
     public String getPayment_method() { return payment_method; }
     public String getPayment_status() { return payment_status; }
     public String getPayment_method_label() {
-        if ("CARD".equals(payment_method)) return "Thẻ online (giả lập)";
-        if ("BANK_TRANSFER".equals(payment_method)) return "Chuyển khoản ngân hàng (giả lập)";
-        if ("MOMO".equals(payment_method)) return "Ví MoMo (giả lập)";
+        if ("CARD".equals(payment_method)) return "Thẻ online";
+        if ("BANK_TRANSFER".equals(payment_method)) return "Chuyển khoản ngân hàng";
+        if ("MOMO".equals(payment_method)) return "Ví MoMo";
         return "Thanh toán khi nhận hàng (COD)";
     }
     public String getPayment_status_label() {
         if ("PAID".equals(payment_status)) return "Đã thanh toán";
-        if ("REFUNDED".equals(payment_status)) return "Đã hoàn tiền (giả lập)";
+        if ("REFUNDED".equals(payment_status)) return "Đã hoàn tiền";
         return "Chưa thanh toán";
     }
     public String getStatus_label() {

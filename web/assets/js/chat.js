@@ -113,7 +113,7 @@
             return 'Phí giao hàng là 25.000đ bạn nhé, và MIỄN PHÍ cho đơn từ 300.000đ.';
         }
         if (s.indexOf('thanh toán') >= 0 || s.indexOf('momo') >= 0) {
-            return 'Shop nhận COD, chuyển khoản ngân hàng hoặc ví MoMo (giả lập) bạn nhé.';
+            return 'Shop nhận COD, chuyển khoản ngân hàng, ví MoMo hoặc thẻ thanh toán online bạn nhé.';
         }
         if (s.indexOf('giờ') >= 0) {
             return 'Shop mở cửa 8h00 - 22h00 hằng ngày bạn nhé.';

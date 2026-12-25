@@ -13,7 +13,7 @@
         <tr>
           <td>#${order.id}</td><td>${fn:escapeXml(order.customer_name)}</td><td>${fn:escapeXml(order.phone)}</td><td>${fn:escapeXml(order.address)}</td>
           <td><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td>
-          <td>${order.payment_method_label} / ${order.payment_status_label}<c:if test="${order.online_paid}"><br/><span class="badge bg-success">Đã xác nhận tự động</span></c:if></td>
+          <td>${order.payment_method_label} / ${order.payment_status_label}<c:if test="${order.online_paid}"><br/><span class="badge bg-success">Đã xác nhận</span></c:if></td>
           <td>${order.created_at}</td>
           <td>
             <form action="${pageContext.request.contextPath}/admin/orders" method="post" class="d-flex"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>

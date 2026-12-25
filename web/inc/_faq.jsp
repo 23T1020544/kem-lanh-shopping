@@ -12,7 +12,7 @@
       <div class="accordion-item">
         <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">Shop có những hình thức thanh toán nào?</button></h2>
         <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-          <div class="accordion-body">Shop hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng quét mã VietQR, ví MoMo quét mã QR và thẻ thanh toán online (giả lập). Thanh toán online thành công thì đơn được xác nhận tự động, không phải chờ shop duyệt. Với thẻ, bạn chỉ dùng thẻ thử nghiệm 4242 4242 4242 4242, tuyệt đối không nhập thẻ thật.</div>
+          <div class="accordion-body">Shop hỗ trợ thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng quét mã VietQR, ví MoMo quét mã QR và thẻ thanh toán online.</div>
         </div>
       </div>
       <div class="accordion-item">

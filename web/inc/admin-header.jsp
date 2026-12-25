@@ -9,6 +9,6 @@
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/bootstrap.min.css"/>
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=20261223"/>
         <script src="${pageContext.request.contextPath}/assets/js/bootstrap.bundle.min.js"></script>
-        <script src="${pageContext.request.contextPath}/assets/js/validation.js?v=20261211" defer></script>
+        <script src="${pageContext.request.contextPath}/assets/js/validation.js?v=20261225c" defer></script>
     </head>
     <body>
