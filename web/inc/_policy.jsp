@@ -22,7 +22,8 @@
     <h4>3. Chính sách thanh toán</h4>
     <ul>
       <li>Thanh toán khi nhận hàng (COD): khách trả tiền mặt cho nhân viên giao hàng.</li>
-      <li>Chuyển khoản ngân hàng hoặc ví MoMo (giả lập phục vụ học tập): quét mã QR ở trang thanh toán, hệ thống tự điền số tiền và nội dung theo đúng đơn hàng.</li>
+      <li>Chuyển khoản ngân hàng hoặc ví MoMo (giả lập phục vụ học tập): quét mã QR ở trang thanh toán, hệ thống tự điền số tiền và nội dung theo đúng đơn hàng. Bấm xác nhận đã thanh toán xong, đơn tự chuyển Đã thanh toán và Đã xác nhận.</li>
+      <li>Thẻ thanh toán online (giả lập): chỉ dùng thẻ thử nghiệm 4242 4242 4242 4242, không nhập thẻ thật. Thanh toán thành công, đơn được xác nhận tự động; hủy đơn đã thanh toán online sẽ được hoàn tiền giả lập và hoàn điểm đã dùng.</li>
       <li>Mã giảm giá được áp dụng ở bước thanh toán nếu đơn đạt điều kiện của mã.</li>
     </ul>
 

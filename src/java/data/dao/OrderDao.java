@@ -21,6 +21,7 @@ public interface OrderDao {
     public List<OrderDetail> findDetails(int id_order);
     public void updateStatus(int id, String status);
     public void updatePaymentStatus(int id, String payment_status);
+    public boolean confirmPaidOrder(int id);
     public double revenueToday();
     public double revenueMonth();
     public int countByStatus(String status);

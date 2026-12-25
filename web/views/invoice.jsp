@@ -67,8 +67,8 @@
     <tr><td><strong>Tổng thanh toán</strong></td><td class="right total"><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td></tr>
   </table>
 
-  <p>Phương thức thanh toán: <strong>${order.payment_method}</strong> - Trạng thái thanh toán: <strong>${order.payment_status}</strong><br/>
-     Trạng thái đơn hàng: <strong>${order.status}</strong></p>
+  <p>Phương thức thanh toán: <strong>${order.payment_method_label}</strong> - Trạng thái thanh toán: <strong>${order.payment_status_label}</strong><br/>
+     Trạng thái đơn hàng: <strong>${order.status_label}</strong></p>
   <p><em>Cảm ơn quý khách đã mua hàng tại Kem Lạnh Shop!</em></p>
 
   <div class="actions">

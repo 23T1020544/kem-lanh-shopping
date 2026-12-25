@@ -49,8 +49,14 @@ public class BankTransferServlet extends HttpServlet {
         try {
             int id = Integer.parseInt(request.getParameter("id"));
             Order order = Database.getOrderDao().find(id);
-            if (order != null && order.getId_user() == user.getId()) {
-                Database.getOrderDao().updatePaymentStatus(id, "PAID");
+            if (order != null && order.getId_user() == user.getId()
+                    && Database.getOrderDao().confirmPaidOrder(id)) {
+                Database.getNotificationDao().notifyUser(user.getId(), "Thanh toán thành công đơn #" + id,
+                        "Đơn hàng #" + id + " đã thanh toán bằng chuyển khoản ngân hàng (giả lập) và được xác nhận tự động, shop sẽ giao hàng sớm cho bạn.",
+                        "orders?id=" + id);
+                Database.getNotificationDao().notifyAdmins("Đơn #" + id + " đã thanh toán tự động",
+                        "Khách đã thanh toán đơn #" + id + " bằng chuyển khoản ngân hàng (giả lập); đơn đã tự xác nhận, không cần xác nhận thủ công.",
+                        "admin/orders");
             }
             response.sendRedirect("checkout-success?id=" + id);
         } catch (NumberFormatException e) {

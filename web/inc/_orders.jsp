@@ -16,8 +16,8 @@
           <td>#${order.id}</td>
           <td>${order.created_at}</td>
           <td><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td>
-          <td>${order.status}</td>
-          <td>${order.payment_method} / ${order.payment_status}</td>
+          <td>${order.status_label}</td>
+          <td>${order.payment_method_label} / ${order.payment_status_label}</td>
           <td>
             <a href="orders?id=${order.id}" class="btn btn-sm btn-primary">Chi tiết</a>
             <a href="orders?action=reorder&id=${order.id}" class="btn btn-sm btn-outline-success">Mua lại</a>

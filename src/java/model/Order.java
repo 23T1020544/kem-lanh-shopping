@@ -48,6 +48,28 @@ public class Order {
     public String getStatus() { return status; }
     public String getPayment_method() { return payment_method; }
     public String getPayment_status() { return payment_status; }
+    public String getPayment_method_label() {
+        if ("CARD".equals(payment_method)) return "Thẻ online (giả lập)";
+        if ("BANK_TRANSFER".equals(payment_method)) return "Chuyển khoản ngân hàng (giả lập)";
+        if ("MOMO".equals(payment_method)) return "Ví MoMo (giả lập)";
+        return "Thanh toán khi nhận hàng (COD)";
+    }
+    public String getPayment_status_label() {
+        if ("PAID".equals(payment_status)) return "Đã thanh toán";
+        if ("REFUNDED".equals(payment_status)) return "Đã hoàn tiền (giả lập)";
+        return "Chưa thanh toán";
+    }
+    public String getStatus_label() {
+        if ("CONFIRMED".equals(status)) return "Đã xác nhận";
+        if ("SHIPPING".equals(status)) return "Đang giao";
+        if ("COMPLETED".equals(status)) return "Hoàn thành";
+        if ("CANCELLED".equals(status)) return "Đã hủy";
+        return "Chờ xác nhận";
+    }
+    public boolean isOnline_paid() {
+        return "PAID".equals(payment_status)
+                && ("CARD".equals(payment_method) || "BANK_TRANSFER".equals(payment_method) || "MOMO".equals(payment_method));
+    }
     public String getCreated_at() { return created_at; }
 
     public double getDiscount() {

@@ -110,11 +110,24 @@ public class CheckoutServlet extends HttpServlet {
             error = "Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0!";
         } else if (address == null || address.trim().length() < 10) {
             error = "Vui lòng nhập địa chỉ giao hàng đầy đủ (ít nhất 10 ký tự)!";
-        } else if (payment_method == null || (!payment_method.equals("COD") && !payment_method.equals("BANK_TRANSFER") && !payment_method.equals("MOMO"))) {
+        } else if (payment_method == null || (!payment_method.equals("COD") && !payment_method.equals("BANK_TRANSFER") && !payment_method.equals("MOMO") && !payment_method.equals("CARD"))) {
             error = "Vui lòng chọn phương thức thanh toán!";
+        }
+        if (error == null && "CARD".equals(payment_method)) {
+            // Kiem tra the GIA LAP truoc khi tao don: the sai thi khong tao don,
+            // khong tru kho/diem/ma. So the va CVV khong luu, khong ghi log.
+            error = data.utils.CardPayment.validate(
+                    request.getParameter("card_number"), request.getParameter("card_holder"),
+                    request.getParameter("card_expiry"), request.getParameter("card_cvv"));
         }
         if (error != null) {
             request.setAttribute("error_checkout", error);
+            request.setAttribute("form_name", name);
+            request.setAttribute("form_phone", phone);
+            request.setAttribute("form_address", address);
+            request.setAttribute("form_payment_method", payment_method);
+            request.setAttribute("form_card_holder", request.getParameter("card_holder"));
+            request.setAttribute("form_card_expiry", request.getParameter("card_expiry"));
             setTotals(request, session, cart);
             request.setAttribute("lstCategory", Database.getCategoryDao().findAll());
             request.setAttribute("cart", cart);
@@ -141,7 +154,11 @@ public class CheckoutServlet extends HttpServlet {
         pointsUsed = Math.min(pointsUsed, Math.max(0, pointsMax));
         double pointsValue = pointsUsed * data.utils.Constants.POINT_VALUE_VND;
         double total = Math.max(0, subtotal + data.utils.Constants.shippingFee(subtotal) - discount - pointsValue);
-        Order order = new Order(0, user.getId(), name.trim(), phone.trim(), address.trim(), total, "PENDING", payment_method, "UNPAID", null);
+        boolean cardPaid = "CARD".equals(payment_method);
+        // The thanh toan thanh cong: don tu DA THANH TOAN + DA XAC NHAN ngay trong
+        // transaction tao don, admin khong phai xac nhan thu cong.
+        Order order = new Order(0, user.getId(), name.trim(), phone.trim(), address.trim(), total,
+                cardPaid ? "CONFIRMED" : "PENDING", payment_method, cardPaid ? "PAID" : "UNPAID", null);
         order.setDiscount(discount);
         order.setPoints_used(pointsUsed);
         order.setCoupon_code(discount > 0 && coupon != null ? coupon.getCode() : null);
@@ -159,9 +176,17 @@ public class CheckoutServlet extends HttpServlet {
             request.getRequestDispatcher("/views/checkout.jsp").forward(request, response);
             return;
         }
+        String payLabel = cardPaid ? "Thẻ online (giả lập) - đã thanh toán, đã xác nhận tự động"
+                : "BANK_TRANSFER".equals(payment_method) ? "Chuyển khoản ngân hàng (giả lập)"
+                : "MOMO".equals(payment_method) ? "Ví MoMo (giả lập)" : "COD";
         Database.getNotificationDao().notifyAdmins("Đơn hàng mới #" + id_order,
-                "Khách " + name.trim() + " vừa đặt đơn " + String.format("%,.0f", total) + " VNĐ (" + payment_method + ").",
+                "Khách " + name.trim() + " vừa đặt đơn " + String.format("%,.0f", total) + " VNĐ (" + payLabel + ").",
                 "admin/orders");
+        if (cardPaid) {
+            Database.getNotificationDao().notifyUser(user.getId(), "Thanh toán thành công đơn #" + id_order,
+                    "Đơn hàng #" + id_order + " đã thanh toán bằng thẻ online (giả lập) và được xác nhận tự động, shop sẽ giao hàng sớm cho bạn.",
+                    "orders?id=" + id_order);
+        }
         session.removeAttribute("cart");
         session.removeAttribute("coupon");
         session.setAttribute("cartCount", 0);

@@ -7,8 +7,8 @@
     <h1 class="mb-4">Chi tiết đơn hàng #${order.id}</h1>
     <p>Người nhận: <strong>${fn:escapeXml(order.customer_name)}</strong> - ${fn:escapeXml(order.phone)}</p>
     <p>Địa chỉ: ${fn:escapeXml(order.address)}</p>
-    <p>Ngày đặt: ${order.created_at} - Trạng thái: <strong>${order.status}</strong></p>
-    <p>Thanh toán: ${order.payment_method} / ${order.payment_status}</p>
+    <p>Ngày đặt: ${order.created_at} - Trạng thái: <strong>${order.status_label}</strong></p>
+    <p>Thanh toán: ${order.payment_method_label} / ${order.payment_status_label}<c:if test="${order.online_paid}"> - <span class="text-success fw-bold">Đã xác nhận tự động</span></c:if></p>
     <c:choose>
       <c:when test="${order.status == 'CANCELLED'}">
         <div class="alert alert-danger">Đơn hàng này đã bị hủy.</div>
@@ -21,7 +21,7 @@
           </div>
           <div class="d-flex justify-content-between text-center">
             <div style="flex:1" class="${step >= 1 ? 'fw-bold' : 'text-muted'}">1. Chờ xác nhận</div>
-            <div style="flex:1" class="${step >= 2 ? 'fw-bold' : 'text-muted'}">2. Đã xác nhận</div>
+            <div style="flex:1" class="${step >= 2 ? 'fw-bold' : 'text-muted'}">2. Đã xác nhận<c:if test="${order.online_paid}"> tự động</c:if></div>
             <div style="flex:1" class="${step >= 3 ? 'fw-bold' : 'text-muted'}">3. Đang giao</div>
             <div style="flex:1" class="${step >= 4 ? 'fw-bold' : 'text-muted'}">4. Hoàn thành</div>
           </div>

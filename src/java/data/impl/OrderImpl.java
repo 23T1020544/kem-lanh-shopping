@@ -37,7 +37,7 @@ public class OrderImpl implements OrderDao {
 
     public int insert(Order order, List<CartItem> cart){
         int id_order = -1;
-        String sql = "insert into orders(id_user, customer_name, phone, address, total, discount, coupon_code, points_used, status, payment_method, payment_status) values(?,?,?,?,?,?,?,?, 'PENDING',?,?)";
+        String sql = "insert into orders(id_user, customer_name, phone, address, total, discount, coupon_code, points_used, status, payment_method, payment_status) values(?,?,?,?,?,?,?,?,?,?,?)";
         String sqlDetail = "insert into order_details(id_order, id_product, product_name, price, quantity) values(?,?,?,?,?)";
         // Chi tru kho khi con du hang, tranh ton kho am khi nhieu khach dat cung luc
         String sqlStock = "update products set quantity = quantity - ? where id=? and quantity >= ?";
@@ -53,8 +53,9 @@ public class OrderImpl implements OrderDao {
                 sttm.setDouble(6, order.getDiscount());
                 sttm.setString(7, order.getCoupon_code());
                 sttm.setInt(8, order.getPoints_used());
-                sttm.setString(9, order.getPayment_method());
-                sttm.setString(10, order.getPayment_status());
+                sttm.setString(9, order.getStatus());
+                sttm.setString(10, order.getPayment_method());
+                sttm.setString(11, order.getPayment_status());
                 sttm.executeUpdate();
                 ResultSet rs = sttm.getGeneratedKeys();
                 if(rs.next()){
@@ -199,6 +200,21 @@ public class OrderImpl implements OrderDao {
             sttm.execute();
         } catch (SQLException ex) {
             System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+    }
+
+    /** Thanh toan online thanh cong: tu ghi DA THANH TOAN + DA XAC NHAN, khong cho admin bam tay. */
+    public boolean confirmPaidOrder(int id){
+        String sql = "update orders set payment_status='PAID', "
+                + "status = case when status='PENDING' then 'CONFIRMED' else status end "
+                + "where id=? and status <> 'CANCELLED' and payment_status <> 'PAID'";
+        try (Connection con = MySQLDriver.getConnection()) {
+            PreparedStatement sttm = con.prepareStatement(sql);
+            sttm.setInt(1, id);
+            return sttm.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.getLogger(OrderImpl.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            return false;
         }
     }
 

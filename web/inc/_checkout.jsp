@@ -13,29 +13,55 @@
         <form action="checkout" method="post" onsubmit="return validateCheckout(this)"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
           <div class="mb-3">
             <label class="form-label">Họ tên người nhận *</label>
-            <input type="text" name="name" value="${fn:escapeXml(user.name)}" required minlength="2" class="form-control"/>
+            <input type="text" name="name" value="${fn:escapeXml(form_name != null ? form_name : user.name)}" required minlength="2" class="form-control"/>
           </div>
           <div class="mb-3">
             <label class="form-label">Số điện thoại *</label>
-            <input type="tel" name="phone" value="${fn:escapeXml(user.phone)}" required pattern="0[0-9]{9}" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" class="form-control"/>
+            <input type="tel" name="phone" value="${fn:escapeXml(form_phone != null ? form_phone : user.phone)}" required pattern="0[0-9]{9}" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" class="form-control"/>
           </div>
           <div class="mb-3">
             <label class="form-label">Địa chỉ giao hàng *</label>
-            <textarea name="address" required minlength="10" class="form-control" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">${fn:escapeXml(user.address)}</textarea>
+            <textarea name="address" required minlength="10" class="form-control" rows="3" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố">${fn:escapeXml(form_address != null ? form_address : user.address)}</textarea>
           </div>
           <div class="mb-3">
             <label class="form-label">Phương thức thanh toán *</label>
             <div class="form-check">
-              <input class="form-check-input" type="radio" name="payment_method" value="COD" id="payCod" checked/>
+              <input class="form-check-input" type="radio" name="payment_method" value="COD" id="payCod" ${form_payment_method == null || form_payment_method == 'COD' ? 'checked' : ''}/>
               <label class="form-check-label" for="payCod">Thanh toán khi nhận hàng (COD)</label>
             </div>
             <div class="form-check">
-              <input class="form-check-input" type="radio" name="payment_method" value="BANK_TRANSFER" id="payBank"/>
+              <input class="form-check-input" type="radio" name="payment_method" value="BANK_TRANSFER" id="payBank" ${form_payment_method == 'BANK_TRANSFER' ? 'checked' : ''}/>
               <label class="form-check-label" for="payBank">Chuyển khoản ngân hàng (giả lập)</label>
             </div>
             <div class="form-check">
-              <input class="form-check-input" type="radio" name="payment_method" value="MOMO" id="payMomo"/>
-              <label class="form-check-label" for="payMomo">Ví MoMo (giả lập)</label>
+              <input class="form-check-input" type="radio" name="payment_method" value="MOMO" id="payMomo" ${form_payment_method == 'MOMO' ? 'checked' : ''}/>
+              <label class="form-check-label" for="payMomo">Ví MoMo (giả lập) - xác nhận tự động</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="payment_method" value="CARD" id="payCard" ${form_payment_method == 'CARD' ? 'checked' : ''}/>
+              <label class="form-check-label" for="payCard">Thẻ thanh toán online (giả lập) - xác nhận tự động</label>
+            </div>
+            <div id="cardFields" class="card p-3 mt-2" style="display:none">
+              <div class="alert alert-warning py-2">Đây là cổng thẻ <strong>giả lập phục vụ học tập</strong>. Chỉ dùng thẻ thử nghiệm <strong>4242 4242 4242 4242</strong>, hạn dùng tương lai như 12/30, CVV bất kỳ 3 số. <strong>Không nhập thẻ thật.</strong> Thanh toán thành công, đơn sẽ tự Đã thanh toán và Đã xác nhận.</div>
+              <div class="mb-2">
+                <label class="form-label">Số thẻ *</label>
+                <input type="text" name="card_number" id="cardNumber" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="23"/>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Tên chủ thẻ *</label>
+                <input type="text" name="card_holder" class="form-control" autocomplete="cc-name" placeholder="NGUYEN VAN A" value="${fn:escapeXml(form_card_holder)}"/>
+              </div>
+              <div class="row">
+                <div class="col-6 mb-2">
+                  <label class="form-label">Hạn dùng (MM/YY) *</label>
+                  <input type="text" name="card_expiry" id="cardExpiry" class="form-control" inputmode="numeric" autocomplete="cc-exp" placeholder="12/30" maxlength="5" value="${fn:escapeXml(form_card_expiry)}"/>
+                </div>
+                <div class="col-6 mb-2">
+                  <label class="form-label">CVV *</label>
+                  <input type="password" name="card_cvv" class="form-control" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"/>
+                </div>
+              </div>
+              <div class="form-text">Số thẻ và CVV không được lưu vào hệ thống. Thẻ thử nghiệm kết thúc 0002 sẽ bị ngân hàng giả lập từ chối để demo lỗi.</div>
             </div>
           </div>
           <c:if test="${pointsBalance > 0}">

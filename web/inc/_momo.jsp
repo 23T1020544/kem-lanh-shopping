@@ -14,7 +14,7 @@
           <tr><th>Số tiền</th><td class="fw-bold" style="color:#a50064"><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td></tr>
           <tr><th>Nội dung chuyển tiền</th><td><strong>KEMLANH ${order.id}</strong></td></tr>
           <tr><th>Mã đơn hàng</th><td>#${order.id}</td></tr>
-          <tr><th>Trạng thái thanh toán</th><td>${order.payment_status}</td></tr>
+          <tr><th>Trạng thái thanh toán</th><td>${order.payment_status_label}</td></tr>
         </table>
         <div class="text-center my-4">
           <img src="${pageContext.request.contextPath}/qr-code?id=${order.id}&type=momo" alt="Mã QR MoMo" width="260" height="260" class="border rounded p-2 bg-white"/>
@@ -23,6 +23,7 @@
         <form action="momo" method="post"><input type="hidden" name="_csrf" value="${sessionScope.csrfToken}"/>
           <input type="hidden" name="id" value="${order.id}"/>
           <button type="submit" class="btn btn-lg text-white" style="background-color:#a50064">Tôi đã thanh toán MoMo</button>
+          <p class="text-muted mt-2">Bấm xác nhận xong, đơn sẽ tự chuyển Đã thanh toán và Đã xác nhận, không cần chờ shop duyệt thủ công.</p>
           <a href="orders" class="btn btn-outline-secondary btn-lg">Để sau, xem đơn hàng</a>
         </form>
       </div>

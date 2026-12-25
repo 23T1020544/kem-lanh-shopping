@@ -129,7 +129,7 @@
       <tbody>
       <c:forEach items="${lstOrder}" var="order" end="9">
         <tr><td>#${order.id}</td><td>${fn:escapeXml(order.customer_name)}</td>
-            <td><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td><td>${order.status}</td></tr>
+            <td><fmt:formatNumber value="${order.total}" type="number"/> VNĐ</td><td>${order.status_label}</td></tr>
       </c:forEach>
       </tbody>
     </table>

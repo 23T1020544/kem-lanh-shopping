@@ -59,7 +59,7 @@ public class GeminiChat {
                 + "that lien quan cau hoi la nguon dung duy nhat cho gia, ma giam gia, san pham "
                 + "va trang thai don hang; neu du lieu noi khach can dang nhap hoac khong thay "
                 + "don, hay noi dung nhu vay, khong tu doan trang thai don. Thanh toan chuyen "
-                + "khoan va MoMo tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
+                + "khoan, MoMo va the online tren web la gia lap phuc vu hoc tap, khong hua thanh toan "
                 + "that. Neu khach hoi ngoai pham vi shop, tra loi ngan gon roi kheo leo "
                 + "huong khach ve kem va shop. Khong hoi thong tin ca nhan cua khach. "
                 + "Chi tra loi van ban thuong, tuyet doi khong dung markdown: khong dau **, "
